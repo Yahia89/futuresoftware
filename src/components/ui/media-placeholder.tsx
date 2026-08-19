@@ -29,48 +29,54 @@ export function MediaPlaceholder({
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[var(--foreground)] opacity-80" />
               <span className="font-mono text-[11px] font-medium tracking-[-0.01em]">
-                DISPATCH_OPS // LIVE
+                DISPATCH_OPS // ACTIVE ROSTER
               </span>
             </div>
             <div className="flex items-center gap-3 font-mono text-[10px] text-[var(--muted)]">
-              <span className="hidden sm:inline">FLEET: 24 UNITS</span>
-              <span className="px-1.5 py-0.5 rounded bg-[var(--foreground)] text-[var(--background)] font-medium">
-                98.6% ON-TIME
+              <span className="hidden sm:inline">FLEET // TWIN CITIES</span>
+              <span className="px-2 py-0.5 rounded-sm bg-[var(--foreground)] text-[var(--background)] font-medium font-mono text-[9px] tracking-wider">
+                LIVE OPS
               </span>
             </div>
           </div>
 
-          {/* Mock Route / Telemetry Table */}
+          {/* Mock Route / Fleet Table */}
           <div className="my-auto space-y-2 py-2">
-            <div className="flex items-center justify-between p-2 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] text-[11px]">
+            <div className="flex items-center justify-between p-2.5 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] text-[11px]">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-[10px] text-[var(--muted)]">TR-1082</span>
-                <span className="font-medium">St. Paul ➔ Abbott NW Hospital</span>
+                <span className="font-mono text-[10px] text-[var(--muted)]">RT-402</span>
+                <span className="font-medium">St. Paul ➔ Abbott Northwestern</span>
               </div>
-              <span className="font-mono text-[10px] text-[var(--muted)]">IN TRANSIT · ETA 8m</span>
+              <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-sm bg-[var(--surface-subtle)] text-[var(--foreground)] border border-[var(--border)]">
+                IN TRANSIT
+              </span>
             </div>
 
-            <div className="flex items-center justify-between p-2 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] text-[11px]">
+            <div className="flex items-center justify-between p-2.5 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] text-[11px]">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-[10px] text-[var(--muted)]">TR-1085</span>
+                <span className="font-mono text-[10px] text-[var(--muted)]">RT-408</span>
                 <span className="font-medium">Minneapolis ➔ Fairview Southdale</span>
               </div>
-              <span className="font-mono text-[10px] text-[var(--muted)]">ARRIVED · PICKUP</span>
+              <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-sm bg-[var(--surface-subtle)] text-[var(--foreground)] border border-[var(--border)]">
+                AT PICKUP
+              </span>
             </div>
 
-            <div className="hidden sm:flex items-center justify-between p-2 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] text-[11px]">
+            <div className="hidden sm:flex items-center justify-between p-2.5 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] text-[11px]">
               <div className="flex items-center gap-3">
-                <span className="font-mono text-[10px] text-[var(--muted)]">TR-1090</span>
+                <span className="font-mono text-[10px] text-[var(--muted)]">RT-415</span>
                 <span className="font-medium">Bloomington ➔ HCMC Clinic</span>
               </div>
-              <span className="font-mono text-[10px] text-[var(--muted)]">ASSIGNED · DRIVER #12</span>
+              <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-sm bg-[var(--surface-subtle)] text-[var(--muted)] border border-[var(--border-subtle)]">
+                ASSIGNED
+              </span>
             </div>
           </div>
 
           {/* Mock Status Bar */}
           <div className="flex items-center justify-between pt-2 border-t border-[var(--border)] font-mono text-[10px] text-[var(--muted)]">
-            <span>SOCKET: CONNECTED (12ms)</span>
-            <span>UPDATED: REALTIME</span>
+            <span>DISPATCH SYNC: STORE & FORWARD</span>
+            <span>DATA STORE: POSTGRESQL</span>
           </div>
         </div>
       )}
@@ -79,13 +85,13 @@ export function MediaPlaceholder({
         <div className="absolute inset-3 sm:inset-4 flex flex-col justify-between p-4 bg-[var(--background)] rounded-sm border border-[var(--border)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-[-2px]">
           <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
             <span className="font-mono text-[10px] font-medium">DRIVER WORKFLOW</span>
-            <span className="w-2 h-2 rounded-full bg-green-700 opacity-80" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--foreground)]" />
           </div>
           <div className="my-auto space-y-3">
             <div className="p-3 bg-[var(--surface)] rounded-sm">
-              <span className="font-mono text-[9px] text-[var(--muted)] uppercase tracking-wider">Next Pickup</span>
+              <span className="font-mono text-[9px] text-[var(--muted)] uppercase tracking-wider">Scheduled Pickup</span>
               <p className="text-[12px] font-medium mt-0.5">824 Marquette Ave, Minneapolis</p>
-              <p className="text-[10px] text-[var(--muted)] mt-1">Passenger: Scheduled NEMT · Wheelchair</p>
+              <p className="text-[10px] text-[var(--muted)] mt-1">Passenger: Scheduled NEMT · Wheelchair Access</p>
             </div>
             <div className="flex gap-2">
               <span className="flex-1 py-1.5 text-center text-[10px] font-medium rounded-sm bg-[var(--foreground)] text-[var(--background)]">
@@ -97,8 +103,8 @@ export function MediaPlaceholder({
             </div>
           </div>
           <div className="font-mono text-[9px] text-[var(--muted)] flex justify-between">
-            <span>GPS SYNC ACTIVE</span>
-            <span>SHIFT: 04:12</span>
+            <span>OFFLINE CACHE: READY</span>
+            <span>SHIFT LOG: VERIFIED</span>
           </div>
         </div>
       )}
@@ -106,22 +112,22 @@ export function MediaPlaceholder({
       {type === "operations" && (
         <div className="absolute inset-4 sm:inset-6 flex flex-col justify-between transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-[-2px]">
           <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">Admin Console</span>
-            <span className="font-mono text-[10px]">ORGANIZATION // METRICS</span>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">Admin Operations</span>
+            <span className="font-mono text-[10px]">RECONCILIATION // AUDIT</span>
           </div>
           <div className="grid grid-cols-2 gap-3 my-auto">
             <div className="p-3 bg-[var(--background)] border border-[var(--border-subtle)] rounded-sm">
-              <span className="font-mono text-[9px] text-[var(--muted)]">DAILY TRIPS</span>
-              <p className="text-[18px] font-medium mt-1">142</p>
+              <span className="font-mono text-[9px] text-[var(--muted)]">ROUTE DISPATCH</span>
+              <p className="text-[13px] font-medium mt-1">Multi-Depot Sync</p>
             </div>
             <div className="p-3 bg-[var(--background)] border border-[var(--border-subtle)] rounded-sm">
-              <span className="font-mono text-[9px] text-[var(--muted)]">AVG RESPONSE</span>
-              <p className="text-[18px] font-medium mt-1">3.8m</p>
+              <span className="font-mono text-[9px] text-[var(--muted)]">COMPLIANCE</span>
+              <p className="text-[13px] font-medium mt-1">Audit Trail Active</p>
             </div>
           </div>
           <div className="font-mono text-[9px] text-[var(--muted)] flex justify-between">
-            <span>AUTO-DISPATCH: ON</span>
-            <span>AUDIT TRAIL VERIFIED</span>
+            <span>DATA BUS: EVENT-DRIVEN</span>
+            <span>STATUS: SYNCHRONIZED</span>
           </div>
         </div>
       )}

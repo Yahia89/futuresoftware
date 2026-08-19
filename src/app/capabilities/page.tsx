@@ -139,30 +139,40 @@ export default function CapabilitiesPage() {
               organizations, prime contractors, and regulated industries.
             </p>
 
-            {(procurement.uei || procurement.cage || procurement.naics.length > 0) && (
-              <div className="mt-8 grid grid-cols-2 gap-6 border-t border-[var(--border)] pt-6">
-                {procurement.uei && (
-                  <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
-                      UEI
-                    </p>
-                    <p className="mt-1 text-[var(--text-sm)] font-medium">
-                      {procurement.uei}
-                    </p>
-                  </div>
-                )}
-                {procurement.cage && (
-                  <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
-                      CAGE
-                    </p>
-                    <p className="mt-1 text-[var(--text-sm)] font-medium">
-                      {procurement.cage}
-                    </p>
-                  </div>
-                )}
+            {/* Procurement details */}
+            <div className="mt-8 border-t border-[var(--border)] pt-6 space-y-6">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)] mb-2">
+                  Primary NAICS Codes
+                </p>
+                <div className="flex flex-col gap-1.5 font-mono text-[var(--text-xs)]">
+                  {procurement.naics.map((code) => (
+                    <div key={code} className="p-2 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] text-[var(--foreground)]">
+                      {code}
+                    </div>
+                  ))}
+                </div>
               </div>
-            )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-3 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)] mb-1">
+                    SAM.gov Status
+                  </p>
+                  <p className="text-[var(--text-sm)] font-medium">
+                    {procurement.certifications[0]}
+                  </p>
+                </div>
+                <div className="p-3 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)] mb-1">
+                    Contracting
+                  </p>
+                  <p className="text-[var(--text-sm)] font-medium">
+                    Direct Prime & Subcontracting
+                  </p>
+                </div>
+              </div>
+            </div>
 
             <div className="mt-8">
               <Button href="/contact" variant="secondary">

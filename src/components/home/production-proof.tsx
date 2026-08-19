@@ -25,31 +25,50 @@ export function ProductionProof() {
             Built in production, not in&nbsp;theory.
           </h2>
 
-          <p className="mt-6 text-[var(--text-lg)] opacity-75 leading-[1.6] max-w-xl mx-auto">
-            Our first product started with a real operation. We built a connected
-            software platform for Future Transportation LLC — dispatch, driver
-            workflows, trip operations, and mobile tools — designed for production
-            use from day one.
+          <p className="mt-6 text-[var(--text-lg)] opacity-80 leading-[1.6] max-w-xl mx-auto">
+            Our software engineering originated inside our operating sister company, Future Transportation LLC. We designed, deployed, and run a complete connected platform — dispatch consoles, driver apps, trip management, and cloud infrastructure — in daily service.
           </p>
 
-          <p className="mt-4 text-[var(--text-base)] opacity-50 leading-[1.6] max-w-lg mx-auto">
-            That experience shapes how we work today: understand the operation
-            first, then design the software around it.
+          <p className="mt-4 text-[var(--text-base)] opacity-60 leading-[1.6] max-w-lg mx-auto">
+            We don't build concept software that breaks under real-world pressure. We understand the physical operation first, then engineer the software around it.
           </p>
 
-          {/* Metric Badges */}
-          <div className="mt-12 pt-8 border-t border-[var(--background)]/10 grid grid-cols-2 sm:grid-cols-3 gap-6 max-w-lg mx-auto">
-            <div>
-              <p className="font-mono text-[var(--text-2xl)] font-medium">99.9%</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.08em] opacity-50 mt-1">Uptime SLA</p>
+          {/* Operational Proof Highlights — Verifiable Architecture */}
+          <div className="mt-12 pt-8 border-t border-[var(--background)]/10 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-2xl mx-auto text-left">
+            <div className="p-4 rounded-sm bg-[var(--background)]/5 border border-[var(--background)]/10">
+              <p className="font-mono text-[10px] uppercase tracking-[0.1em] opacity-60">
+                Operating Context
+              </p>
+              <p className="text-[var(--text-base)] font-medium mt-1.5">
+                Sister Company Fleet
+              </p>
+              <p className="text-[var(--text-xs)] opacity-60 mt-1 leading-[1.5]">
+                Field-tested in daily NEMT passenger operations across Minnesota.
+              </p>
             </div>
-            <div>
-              <p className="font-mono text-[var(--text-2xl)] font-medium">&lt; 150ms</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.08em] opacity-50 mt-1">Dispatch Sync</p>
+
+            <div className="p-4 rounded-sm bg-[var(--background)]/5 border border-[var(--background)]/10">
+              <p className="font-mono text-[10px] uppercase tracking-[0.1em] opacity-60">
+                Resilience Design
+              </p>
+              <p className="text-[var(--text-base)] font-medium mt-1.5">
+                Offline-First Sync
+              </p>
+              <p className="text-[var(--text-xs)] opacity-60 mt-1 leading-[1.5]">
+                Store-and-forward architecture ensuring driver actions survive dead zones.
+              </p>
             </div>
-            <div className="col-span-2 sm:col-span-1">
-              <p className="font-mono text-[var(--text-2xl)] font-medium">Daily</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.08em] opacity-50 mt-1">Live Fleet Ops</p>
+
+            <div className="p-4 rounded-sm bg-[var(--background)]/5 border border-[var(--background)]/10">
+              <p className="font-mono text-[10px] uppercase tracking-[0.1em] opacity-60">
+                Delivery Model
+              </p>
+              <p className="text-[var(--text-base)] font-medium mt-1.5">
+                Direct Engineering
+              </p>
+              <p className="text-[var(--text-xs)] opacity-60 mt-1 leading-[1.5]">
+                Direct builder engagement with no intermediary handoffs or sales fluff.
+              </p>
             </div>
           </div>
         </div>

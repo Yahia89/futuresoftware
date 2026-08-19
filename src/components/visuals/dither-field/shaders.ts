@@ -227,23 +227,72 @@ export const fragmentShader = /* glsl */ `
     }
     ditherVal = clamp(ditherVal, 0.0, 1.0);
 
-    // ─── Palette Mapping ───
+    // ─── Chromatic Print Palette Tokens ───
+    const vec3 C_PAPER       = vec3(0.961, 0.949, 0.918); // #F5F2EA Warm paper
+    const vec3 C_INK         = vec3(0.067, 0.067, 0.059); // #11110F Deep carbon ink
+    const vec3 C_CHARCOAL    = vec3(0.220, 0.212, 0.200); // #383633 Warm charcoal
+    const vec3 C_MID_STONE   = vec3(0.451, 0.435, 0.400); // #736F66 Mid stone
+    const vec3 C_LIGHT_TONE  = vec3(0.761, 0.741, 0.698); // #C2BDB2 Soft shadow tone
+    
+    const vec3 C_RUST_DEEP   = vec3(0.443, 0.200, 0.157); // #713328 Deep rust
+    const vec3 C_VERMILION   = vec3(0.910, 0.357, 0.247); // #E85B3F Pure vermilion
+    const vec3 C_VERM_SOFT   = vec3(0.949, 0.639, 0.553); // #F2A38D Soft vermilion
+    const vec3 C_ULTRAMARINE = vec3(0.325, 0.392, 0.910); // #5364E8 Restrained ultramarine
+
+    // ─── Local Chromatic Excitation & Pointer Wake ───
+    float pointerDist = length((p / aspect) - pointerUV);
+    float pointerFalloff = smoothstep(0.48, 0.0, pointerDist);
+    float pointerWakeExcitation = pointerFalloff * u_pointer_active * (1.0 + clamp(u_pointer_vel * 0.02, 0.0, 1.2));
+    
+    // Ambient fold tension (chroma creeps in the deepest domain folds)
+    float foldTension = smoothstep(0.68, 0.95, baseF);
+
     vec3 col0, col1, col2, col3, col4;
 
     if (u_mode == 2) {
-      // Production Proof (Dark inverted theme)
-      col0 = vec3(0.078, 0.078, 0.075); // background ink
-      col1 = vec3(0.160, 0.155, 0.148); // deep charcoal
-      col2 = vec3(0.320, 0.310, 0.295); // mid graphite
-      col3 = vec3(0.580, 0.565, 0.540); // light warm gray
-      col4 = vec3(0.920, 0.915, 0.905); // near-white highlight
+      // Production Proof (Dark inverted theme — strictly monochrome)
+      col0 = vec3(0.067, 0.067, 0.059); // #11110F ink
+      col1 = vec3(0.157, 0.153, 0.145); // deep graphite
+      col2 = vec3(0.314, 0.306, 0.290); // mid stone
+      col3 = vec3(0.588, 0.573, 0.549); // light tone
+      col4 = vec3(0.961, 0.949, 0.918); // warm paper highlight
+    } else if (u_mode == 1) {
+      // Work Mode (Monochrome baseline with occasional ultramarine in tightest ridges)
+      col0 = C_INK;
+      col1 = mix(C_CHARCOAL, C_ULTRAMARINE, step(0.85, foldTension) * 0.4);
+      col2 = C_MID_STONE;
+      col3 = C_LIGHT_TONE;
+      col4 = C_PAPER;
+    } else if (u_mode == 3) {
+      // Footer Mode (Extremely washed-out, calm vermilion rust)
+      col0 = mix(C_INK, C_RUST_DEEP, 0.15);
+      col1 = mix(C_CHARCOAL, C_RUST_DEEP, 0.25);
+      col2 = mix(C_MID_STONE, C_VERM_SOFT, 0.12);
+      col3 = C_LIGHT_TONE;
+      col4 = C_PAPER;
+    } else if (u_mode == 4) {
+      // Accent Mode (Chromatic study)
+      col0 = C_INK;
+      col1 = C_RUST_DEEP;
+      col2 = C_VERMILION;
+      col3 = C_VERM_SOFT;
+      col4 = C_PAPER;
     } else {
-      // Standard Editorial Warm Monochromatic (Matches Site Tokens)
-      col0 = vec3(0.078, 0.078, 0.075); // #141413 (--dither-0)
-      col1 = vec3(0.239, 0.235, 0.224); // #3d3c39 (--dither-1)
-      col2 = vec3(0.471, 0.459, 0.435); // #78756f (--dither-2)
-      col3 = vec3(0.769, 0.757, 0.729); // #c4c1ba (--dither-3)
-      col4 = vec3(0.941, 0.937, 0.929); // #f0efed (--dither-4)
+      // Hero Mode (Mode 0)
+      // At idle: ~90% monochrome paper/ink with subtle rust creeping into the deepest folds.
+      // Pointer deformation unearths buried vermilion in warped region; relaxes back cleanly.
+      float chromaMix = clamp(foldTension * 0.35 + pointerWakeExcitation * 0.85, 0.0, 1.0);
+
+      col0 = C_INK;
+      col1 = mix(C_CHARCOAL, C_RUST_DEEP, chromaMix);
+      col2 = mix(C_MID_STONE, C_VERMILION, chromaMix);
+      col3 = mix(C_LIGHT_TONE, C_VERM_SOFT, chromaMix * 0.9);
+      col4 = C_PAPER;
+
+      // Rare conditional ultramarine trace on highest curvature ridge during active pointer sweep
+      if (pointerWakeExcitation > 0.45 && relief > 0.72 && ditherVal > 0.48 && ditherVal < 0.76) {
+        col2 = mix(col2, C_ULTRAMARINE, 0.45);
+      }
     }
 
     int idx = int(ditherVal * levels + 0.5);
@@ -254,15 +303,12 @@ export const fragmentShader = /* glsl */ `
     else if (idx >= 4) color = col4;
 
     // ─── Signature Dither Edge Dissolve ───
-    // Softly dissolve the boundary into halftone pixels rather than a hard rectangle crop
+    // Halftone pixel edge dissolution for print-like transition
     float edgeDistX = min(uv.x, 1.0 - uv.x);
     float edgeDistY = min(uv.y, 1.0 - uv.y);
-    float edgeDist = min(edgeDistX * 3.0, edgeDistY * 2.0); // dissolve primarily on vertical/horizontal borders
+    float edgeDist = min(edgeDistX * 3.0, edgeDistY * 2.0);
     
-    // Dissolve factor: 0.0 at edge, 1.0 inside
     float dissolve = smoothstep(0.0, 0.18, edgeDist);
-    
-    // Dithered alpha threshold
     float alpha = 1.0;
     if (dissolve < 0.99) {
       if (dissolve < threshold) {

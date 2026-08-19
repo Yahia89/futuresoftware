@@ -31,18 +31,18 @@ export default function FutureTransportationPage() {
             </div>
 
             <h1 className="text-[var(--text-4xl)] font-medium tracking-[-0.03em] leading-[1.08]">
-              Building the operating system behind a transportation business.
+              Building the operating system behind an active transportation fleet.
             </h1>
             <p className="mt-5 text-[var(--text-lg)] text-[var(--muted)] leading-[1.55] max-w-xl">
-              {study.summary}
+              Future Software originated directly from our sister company, Future Transportation LLC. Rather than speculating on software requirements from the outside, we engineered a connected operations platform from inside a live non-emergency medical transportation business.
             </p>
           </div>
 
           {/* Metadata row */}
           <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-6 border-t border-[var(--border)] pt-8">
             {[
-              { label: "Industry", value: study.industry },
-              { label: "Engagement", value: study.engagement },
+              { label: "Operating Entity", value: study.client },
+              { label: "Relationship", value: study.relationship },
               { label: "Platforms", value: study.platforms.join(", ") },
               { label: "Status", value: study.status },
             ].map((item) => (
@@ -171,10 +171,10 @@ export default function FutureTransportationPage() {
             </h2>
             <ul className="mt-6 flex flex-col gap-3">
               {[
-                "Provides a unified operational system across web and mobile",
-                "Connects driver workflows in real-time with zero packet drop",
-                "Used daily by dispatch staff handling time-sensitive patient routes",
-                "Continues to evolve alongside the business with ongoing engineering",
+                "Provides a unified operational system connecting web dispatch and mobile field apps",
+                "Store-and-forward sync architecture protecting driver workflows in intermittent cellular zones",
+                "Used daily by dispatch staff and drivers handling patient transportation across Minnesota",
+                "Direct continuous feedback loop between operational drivers and the engineering studio",
               ].map((item) => (
                 <li
                   key={item}

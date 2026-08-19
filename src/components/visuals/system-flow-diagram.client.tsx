@@ -102,8 +102,8 @@ export function SystemFlowDiagram() {
           {/* Abstract SVG Connection Lines */}
           <div className="mt-4 p-4 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] flex flex-col gap-2">
             <div className="flex items-center justify-between font-mono text-[9px] text-[var(--muted)]">
-              <span>ACTIVE BUS: 128 EVENTS/SEC</span>
-              <span>LATENCY: &lt; 24ms</span>
+              <span>DATA FLOW: BIDIRECTIONAL SYNC</span>
+              <span>STATE: RECONCILED</span>
             </div>
             <svg
               className="w-full h-8 text-[var(--muted)]"

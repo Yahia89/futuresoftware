@@ -32,7 +32,7 @@ export function SiteFooter() {
             </p>
           </div>
 
-          {/* Center — Navigation */}
+          {/* Center Left — Navigation */}
           <nav
             className="md:col-span-3"
             aria-label="Footer navigation"
@@ -62,8 +62,41 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          {/* Right — CTA & Location */}
-          <div className="md:col-span-4 flex flex-col justify-between">
+          {/* Center Right — Trust & Compliance */}
+          <div className="md:col-span-2">
+            <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
+              Trust & Legal
+            </p>
+            <ul className="flex flex-col gap-2">
+              <li>
+                <Link
+                  href="/capabilities"
+                  className="text-[var(--text-sm)] opacity-70 hover:opacity-100 transition-opacity duration-150 ease-[var(--ease-out)]"
+                >
+                  Capabilities
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/privacy"
+                  className="text-[var(--text-sm)] opacity-70 hover:opacity-100 transition-opacity duration-150 ease-[var(--ease-out)]"
+                >
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/accessibility"
+                  className="text-[var(--text-sm)] opacity-70 hover:opacity-100 transition-opacity duration-150 ease-[var(--ease-out)]"
+                >
+                  Accessibility
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Right — CTA & Model */}
+          <div className="md:col-span-2 flex flex-col justify-between">
             <div>
               <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
                 Work with us
@@ -78,7 +111,7 @@ export function SiteFooter() {
             </div>
             <div className="mt-8 md:mt-0">
               <p className="font-mono text-[11px] text-[var(--muted)] opacity-70">
-                Independent · Production-Focused
+                Independent · Production Studio
               </p>
             </div>
           </div>

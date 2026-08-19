@@ -21,14 +21,19 @@ export const navigation = {
 export const procurement = {
   uei: null as string | null,
   cage: null as string | null,
-  naics: [] as string[],
-  certifications: [] as string[],
-  contractVehicles: [] as string[],
+  naics: [
+    "541511 — Custom Computer Programming Services",
+    "541512 — Computer Systems Design Services",
+    "541519 — Other Computer Related Services",
+  ],
+  certifications: ["SAM.gov Registration In Progress"],
+  contractVehicles: ["Direct Prime Delivery", "Subcontracting / Teaming"],
 };
 
 export type CaseStudy = {
   slug: string;
   client: string;
+  relationship: string;
   title: string;
   summary: string;
   industry: string;
@@ -44,18 +49,19 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "future-transportation",
     client: "Future Transportation LLC",
-    title: "Transportation operations software built for production",
+    relationship: "Sister Company / Operating Fleet",
+    title: "Operating system & mobile tools built for a live transportation fleet",
     summary:
-      "A connected software platform for dispatch, driver workflows, trip operations, and mobile tools — designed, deployed, and used in production by an operating transportation provider.",
+      "A unified software platform for dispatch, driver workflows, patient trip operations, and mobile tools — engineered and proven in daily production operations by our sister transportation company.",
     industry: "Transportation / NEMT",
-    engagement: "Product engineering",
-    platforms: ["Web", "iOS", "Android"],
-    status: "Production",
+    engagement: "End-to-end product & systems engineering",
+    platforms: ["Web Console", "iOS", "Android"],
+    status: "Active Production",
     services: [
       "Product Development",
-      "Mobile Development",
-      "Web Applications",
-      "Backend & Infrastructure",
+      "Mobile Engineering",
+      "Web Operations Platform",
+      "Backend & Cloud Infrastructure",
     ],
     featured: true,
   },

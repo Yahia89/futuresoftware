@@ -3,23 +3,29 @@
 /* ─── Design Tokens ─── */
 
 :root {
-  /* Core palette */
-  --background: #fafaf9;
-  --foreground: #141413;
-  --muted: #78756f;
-  --surface: #f0efed;
-  --surface-subtle: #f5f4f2;
-  --border: #e2e0dc;
-  --border-subtle: #eae8e4;
+  /* Core palette — Warm Print Aesthetic */
+  --background: #f5f2ea;
+  --foreground: #11110f;
+  --muted: #736f66;
+  --surface: #ebe7dd;
+  --surface-subtle: #f0ece2;
+  --border: #ded9cd;
+  --border-subtle: #e8e4d9;
   --accent: #2d2d2d;
-  --accent-contrast: #fafaf9;
+  --accent-contrast: #f5f2ea;
 
-  /* Dither palette — 5 quantized tones */
-  --dither-0: #141413;
-  --dither-1: #3d3c39;
-  --dither-2: #78756f;
-  --dither-3: #c4c1ba;
-  --dither-4: #f0efed;
+  /* Print-inspired Chromatic Family */
+  --vermilion-deep: #713328;
+  --vermilion: #e85b3f;
+  --vermilion-soft: #f2a38d;
+  --ultramarine: #5364e8;
+
+  /* Dither palette — 5 quantized base tones */
+  --dither-0: #11110f;
+  --dither-1: #383633;
+  --dither-2: #736f66;
+  --dither-3: #c2bdb2;
+  --dither-4: #f5f2ea;
 
   /* Typography scale — responsive clamp */
   --text-xs: clamp(0.6875rem, 0.65rem + 0.15vw, 0.75rem);
