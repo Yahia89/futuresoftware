@@ -17,9 +17,13 @@ export default function WorkPage() {
       <section className="py-[var(--space-section)]">
         <Container>
           <div className="max-w-3xl stagger-in">
-            <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
-              Work
-            </p>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--foreground)]" />
+              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
+                Work
+              </p>
+            </div>
+
             <h1 className="text-[var(--text-4xl)] font-medium tracking-[-0.03em] leading-[1.08]">
               Work built for the real world.
             </h1>
@@ -31,24 +35,29 @@ export default function WorkPage() {
         </Container>
       </section>
 
-      {/* Case studies */}
+      {/* Case studies list */}
       <section className="pb-[var(--space-section)]">
         <Container>
           {caseStudies.map((study) => (
             <article
               key={study.slug}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-12 border-t border-[var(--border)]"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 py-12 border-t border-[var(--border)] items-center"
             >
               <div className="lg:col-span-7">
                 <MediaPlaceholder
-                  label={`${study.client} — Operations Dashboard`}
+                  label={`${study.client} — Connected Dispatch Engine`}
                   aspectRatio="16/10"
+                  type="dispatch"
                 />
               </div>
               <div className="lg:col-span-5 flex flex-col justify-center">
-                <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-3">
-                  {study.industry}
-                </p>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--foreground)]" />
+                  <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
+                    {study.industry}
+                  </p>
+                </div>
+
                 <h2 className="text-[var(--text-2xl)] font-medium tracking-[-0.025em] leading-[1.15]">
                   {study.client}
                 </h2>
@@ -56,11 +65,11 @@ export default function WorkPage() {
                   {study.summary}
                 </p>
 
-                <div className="mt-4 flex gap-2 flex-wrap">
+                <div className="mt-5 flex gap-2 flex-wrap">
                   {study.services.map((s) => (
                     <span
                       key={s}
-                      className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)] border border-[var(--border)] px-2 py-1 rounded-sm"
+                      className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)] border border-[var(--border)] px-2.5 py-1 rounded-sm bg-[var(--surface-subtle)]"
                     >
                       {s}
                     </span>

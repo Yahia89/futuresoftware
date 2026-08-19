@@ -8,7 +8,9 @@
   --foreground: #141413;
   --muted: #78756f;
   --surface: #f0efed;
+  --surface-subtle: #f5f4f2;
   --border: #e2e0dc;
+  --border-subtle: #eae8e4;
   --accent: #2d2d2d;
   --accent-contrast: #fafaf9;
 
@@ -36,9 +38,10 @@
   --container-max: 72rem;
   --container-px: clamp(1.25rem, 1rem + 1vw, 2.5rem);
 
-  /* Animation easings — from Emil Kowalski's skill */
+  /* Animation easings — from Emil Kowalski's design engineering system */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* Layout */
   --header-height: 4rem;
@@ -93,6 +96,23 @@ body {
   letter-spacing: -0.011em;
 }
 
+/* ─── Button Utilities ─── */
+.btn-primary {
+  background-color: var(--foreground);
+  color: var(--background) !important;
+}
+.btn-primary:hover {
+  opacity: 0.9;
+}
+.btn-secondary {
+  background-color: transparent;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover {
+  border-color: var(--muted);
+}
+
 /* ─── Focus styles ─── */
 :focus-visible {
   outline: 2px solid var(--foreground);
@@ -133,19 +153,74 @@ h6 {
 
 .stagger-in > * {
   opacity: 0;
-  animation: fadeInUp 500ms var(--ease-out) forwards;
+  animation: fadeInUp 400ms var(--ease-out) forwards;
 }
 
 .stagger-in > *:nth-child(1) { animation-delay: 0ms; }
-.stagger-in > *:nth-child(2) { animation-delay: 60ms; }
-.stagger-in > *:nth-child(3) { animation-delay: 120ms; }
-.stagger-in > *:nth-child(4) { animation-delay: 180ms; }
-.stagger-in > *:nth-child(5) { animation-delay: 240ms; }
-.stagger-in > *:nth-child(6) { animation-delay: 300ms; }
+.stagger-in > *:nth-child(2) { animation-delay: 50ms; }
+.stagger-in > *:nth-child(3) { animation-delay: 100ms; }
+.stagger-in > *:nth-child(4) { animation-delay: 150ms; }
+.stagger-in > *:nth-child(5) { animation-delay: 200ms; }
+.stagger-in > *:nth-child(6) { animation-delay: 250ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .stagger-in > * {
     opacity: 1;
     animation: none;
   }
+}
+
+/* ─── Micro-textures & Hairlines ─── */
+.dither-hairline-b {
+  position: relative;
+}
+.dither-hairline-b::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-image: linear-gradient(90deg, var(--border) 50%, transparent 50%);
+  background-size: 4px 1px;
+}
+
+.dither-hairline-t {
+  position: relative;
+}
+.dither-hairline-t::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-image: linear-gradient(90deg, var(--border) 50%, transparent 50%);
+  background-size: 4px 1px;
+}
+
+/* Registration mark crosshair */
+.crosshair {
+  position: relative;
+}
+.crosshair::before,
+.crosshair::after {
+  content: "";
+  position: absolute;
+  background: var(--muted);
+  opacity: 0.3;
+}
+.crosshair::before {
+  width: 7px;
+  height: 1px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.crosshair::after {
+  width: 1px;
+  height: 7px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }

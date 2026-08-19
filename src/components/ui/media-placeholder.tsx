@@ -1,41 +1,152 @@
+"use client";
+
+interface MediaPlaceholderProps {
+  label: string;
+  aspectRatio?: string;
+  className?: string;
+  type?: "dispatch" | "mobile" | "operations" | "generic";
+}
+
 export function MediaPlaceholder({
   label,
   aspectRatio = "16/10",
   className = "",
-}: {
-  label: string;
-  aspectRatio?: string;
-  className?: string;
-}) {
+  type = "dispatch",
+}: MediaPlaceholderProps) {
   return (
     <div
-      className={`relative overflow-hidden rounded-sm bg-[var(--surface)] border border-[var(--border)] ${className}`}
+      className={`group relative overflow-hidden rounded-sm bg-[var(--surface)] border border-[var(--border)] transition-[border-color] duration-200 ease-[var(--ease-out)] hover:border-[var(--muted)] ${className}`}
       style={{ aspectRatio }}
     >
-      {/* Grid scaffold — intentionally designed placeholder */}
-      <div className="absolute inset-0 grid grid-cols-6 grid-rows-4 gap-px opacity-[0.06]">
-        {Array.from({ length: 24 }).map((_, i) => (
-          <div key={i} className="bg-[var(--foreground)]" />
-        ))}
-      </div>
+      {/* Background technical matrix grid */}
+      <div className="absolute inset-0 opacity-[0.035] bg-[radial-gradient(var(--foreground)_1px,transparent_1px)] [background-size:16px_16px]" />
 
-      {/* Corner coordinates — technical personality */}
-      <span className="absolute top-3 left-3 font-mono text-[10px] text-[var(--muted)] opacity-60">
+      {/* Dynamic Visual Mockup Content according to type */}
+      {type === "dispatch" && (
+        <div className="absolute inset-4 sm:inset-6 flex flex-col justify-between transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-[-2px]">
+          {/* Mock Header */}
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[var(--foreground)] opacity-80" />
+              <span className="font-mono text-[11px] font-medium tracking-[-0.01em]">
+                DISPATCH_OPS // LIVE
+              </span>
+            </div>
+            <div className="flex items-center gap-3 font-mono text-[10px] text-[var(--muted)]">
+              <span className="hidden sm:inline">FLEET: 24 UNITS</span>
+              <span className="px-1.5 py-0.5 rounded bg-[var(--foreground)] text-[var(--background)] font-medium">
+                98.6% ON-TIME
+              </span>
+            </div>
+          </div>
+
+          {/* Mock Route / Telemetry Table */}
+          <div className="my-auto space-y-2 py-2">
+            <div className="flex items-center justify-between p-2 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] text-[11px]">
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[10px] text-[var(--muted)]">TR-1082</span>
+                <span className="font-medium">St. Paul ➔ Abbott NW Hospital</span>
+              </div>
+              <span className="font-mono text-[10px] text-[var(--muted)]">IN TRANSIT · ETA 8m</span>
+            </div>
+
+            <div className="flex items-center justify-between p-2 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] text-[11px]">
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[10px] text-[var(--muted)]">TR-1085</span>
+                <span className="font-medium">Minneapolis ➔ Fairview Southdale</span>
+              </div>
+              <span className="font-mono text-[10px] text-[var(--muted)]">ARRIVED · PICKUP</span>
+            </div>
+
+            <div className="hidden sm:flex items-center justify-between p-2 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] text-[11px]">
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[10px] text-[var(--muted)]">TR-1090</span>
+                <span className="font-medium">Bloomington ➔ HCMC Clinic</span>
+              </div>
+              <span className="font-mono text-[10px] text-[var(--muted)]">ASSIGNED · DRIVER #12</span>
+            </div>
+          </div>
+
+          {/* Mock Status Bar */}
+          <div className="flex items-center justify-between pt-2 border-t border-[var(--border)] font-mono text-[10px] text-[var(--muted)]">
+            <span>SOCKET: CONNECTED (12ms)</span>
+            <span>UPDATED: REALTIME</span>
+          </div>
+        </div>
+      )}
+
+      {type === "mobile" && (
+        <div className="absolute inset-3 sm:inset-4 flex flex-col justify-between p-4 bg-[var(--background)] rounded-sm border border-[var(--border)] transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-[-2px]">
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <span className="font-mono text-[10px] font-medium">DRIVER WORKFLOW</span>
+            <span className="w-2 h-2 rounded-full bg-green-700 opacity-80" />
+          </div>
+          <div className="my-auto space-y-3">
+            <div className="p-3 bg-[var(--surface)] rounded-sm">
+              <span className="font-mono text-[9px] text-[var(--muted)] uppercase tracking-wider">Next Pickup</span>
+              <p className="text-[12px] font-medium mt-0.5">824 Marquette Ave, Minneapolis</p>
+              <p className="text-[10px] text-[var(--muted)] mt-1">Passenger: Scheduled NEMT · Wheelchair</p>
+            </div>
+            <div className="flex gap-2">
+              <span className="flex-1 py-1.5 text-center text-[10px] font-medium rounded-sm bg-[var(--foreground)] text-[var(--background)]">
+                Arrived
+              </span>
+              <span className="flex-1 py-1.5 text-center text-[10px] font-medium rounded-sm border border-[var(--border)]">
+                Navigate
+              </span>
+            </div>
+          </div>
+          <div className="font-mono text-[9px] text-[var(--muted)] flex justify-between">
+            <span>GPS SYNC ACTIVE</span>
+            <span>SHIFT: 04:12</span>
+          </div>
+        </div>
+      )}
+
+      {type === "operations" && (
+        <div className="absolute inset-4 sm:inset-6 flex flex-col justify-between transition-transform duration-300 ease-[var(--ease-out)] group-hover:translate-y-[-2px]">
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">Admin Console</span>
+            <span className="font-mono text-[10px]">ORGANIZATION // METRICS</span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 my-auto">
+            <div className="p-3 bg-[var(--background)] border border-[var(--border-subtle)] rounded-sm">
+              <span className="font-mono text-[9px] text-[var(--muted)]">DAILY TRIPS</span>
+              <p className="text-[18px] font-medium mt-1">142</p>
+            </div>
+            <div className="p-3 bg-[var(--background)] border border-[var(--border-subtle)] rounded-sm">
+              <span className="font-mono text-[9px] text-[var(--muted)]">AVG RESPONSE</span>
+              <p className="text-[18px] font-medium mt-1">3.8m</p>
+            </div>
+          </div>
+          <div className="font-mono text-[9px] text-[var(--muted)] flex justify-between">
+            <span>AUTO-DISPATCH: ON</span>
+            <span>AUDIT TRAIL VERIFIED</span>
+          </div>
+        </div>
+      )}
+
+      {type === "generic" && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="font-mono text-[var(--text-xs)] text-[var(--muted)] tracking-[0.05em] text-center px-4">
+            {label}
+          </span>
+        </div>
+      )}
+
+      {/* Dither pattern overlay — softly resolves on hover */}
+      <div className="absolute inset-0 bg-[radial-gradient(var(--foreground)_1px,transparent_1px)] [background-size:6px_6px] opacity-15 transition-opacity duration-300 ease-[var(--ease-out)] group-hover:opacity-5 pointer-events-none" />
+
+      {/* Corner coordinate annotations */}
+      <span className="absolute top-2 left-2 font-mono text-[9px] text-[var(--muted)] opacity-40 select-none">
         00:00
       </span>
-      <span className="absolute top-3 right-3 font-mono text-[10px] text-[var(--muted)] opacity-60">
+      <span className="absolute top-2 right-2 font-mono text-[9px] text-[var(--muted)] opacity-40 select-none">
         {aspectRatio.replace("/", "×")}
       </span>
 
-      {/* Label */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span className="font-mono text-[var(--text-xs)] text-[var(--muted)] tracking-[0.05em] text-center px-4">
-          {label}
-        </span>
-      </div>
-
-      {/* Bottom border detail */}
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--muted)] to-transparent opacity-20" />
+      {/* Bottom hairline */}
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--border)] to-transparent" />
     </div>
   );
 }

@@ -16,20 +16,25 @@ export function SelectedWork() {
           title="Built for real operations, not concept demos."
         />
 
-        <div className="mt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-          {/* Media */}
+        <div className="mt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Media Container */}
           <div className="lg:col-span-7">
             <MediaPlaceholder
-              label="Future Transportation — Dispatch Interface"
+              label="Future Transportation — Connected Dispatch Engine"
               aspectRatio="16/10"
+              type="dispatch"
             />
           </div>
 
           {/* Description */}
           <div className="lg:col-span-5 flex flex-col justify-center">
-            <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-3">
-              {featured.industry}
-            </p>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--foreground)]" />
+              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
+                {featured.industry}
+              </p>
+            </div>
+
             <h3 className="text-[var(--text-2xl)] font-medium tracking-[-0.025em] leading-[1.15]">
               {featured.client}
             </h3>
@@ -42,7 +47,7 @@ export function SelectedWork() {
               {featured.platforms.map((p) => (
                 <span
                   key={p}
-                  className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)] border border-[var(--border)] px-2 py-1 rounded-sm"
+                  className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)] border border-[var(--border)] px-2.5 py-1 rounded-sm bg-[var(--surface-subtle)]"
                 >
                   {p}
                 </span>

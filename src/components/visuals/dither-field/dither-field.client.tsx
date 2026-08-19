@@ -2,28 +2,40 @@
 
 import { useEffect, useRef, useCallback } from "react";
 import { vertexShader, fragmentShader } from "./shaders";
-import { ditherConfig } from "./config";
+import { ditherConfig, DitherMode, DITHER_MODE_MAP } from "./config";
 
-export function DitherField({
-  className = "",
-  style,
-}: {
+interface DitherFieldProps {
+  mode?: DitherMode;
+  interactive?: boolean;
   className?: string;
   style?: React.CSSProperties;
-}) {
+}
+
+export function DitherField({
+  mode = "hero",
+  interactive = true,
+  className = "",
+  style,
+}: DitherFieldProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>(0);
   const glRef = useRef<WebGLRenderingContext | null>(null);
   const programRef = useRef<WebGLProgram | null>(null);
   const uniformsRef = useRef<Record<string, WebGLUniformLocation | null>>({});
-  const pointerRef = useRef({ x: 0, y: 0, active: 0 });
+  
+  // Physical pointer state (interpolated mass)
+  const pointerTarget = useRef({ x: 0, y: 0, active: 0 });
+  const pointerCurrent = useRef({ x: 0, y: 0, active: 0, vx: 0, vy: 0 });
+  const lastEventPos = useRef({ x: 0, y: 0, t: 0 });
+  
   const startTimeRef = useRef(0);
   const isVisibleRef = useRef(true);
   const reducedMotionRef = useRef(false);
 
   const initGL = useCallback((canvas: HTMLCanvasElement) => {
     const gl = canvas.getContext("webgl", {
-      alpha: false,
+      alpha: true,
       antialias: false,
       depth: false,
       stencil: false,
@@ -32,11 +44,9 @@ export function DitherField({
     });
     if (!gl) return null;
 
-    // Compile shaders
+    // Compile vertex shader
     const vs = gl.createShader(gl.VERTEX_SHADER);
-    const fs = gl.createShader(gl.FRAGMENT_SHADER);
-    if (!vs || !fs) return null;
-
+    if (!vs) return null;
     gl.shaderSource(vs, vertexShader);
     gl.compileShader(vs);
     if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
@@ -44,6 +54,9 @@ export function DitherField({
       return null;
     }
 
+    // Compile fragment shader
+    const fs = gl.createShader(gl.FRAGMENT_SHADER);
+    if (!fs) return null;
     gl.shaderSource(fs, fragmentShader);
     gl.compileShader(fs);
     if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
@@ -65,7 +78,7 @@ export function DitherField({
 
     gl.useProgram(program);
 
-    // Fullscreen quad
+    // Fullscreen quad geometry
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(
@@ -78,13 +91,15 @@ export function DitherField({
     gl.enableVertexAttribArray(posLoc);
     gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
-    // Store uniform locations
+    // Cache uniform locations
     uniformsRef.current = {
       u_resolution: gl.getUniformLocation(program, "u_resolution"),
       u_time: gl.getUniformLocation(program, "u_time"),
       u_pointer: gl.getUniformLocation(program, "u_pointer"),
       u_pointer_active: gl.getUniformLocation(program, "u_pointer_active"),
+      u_pointer_vel: gl.getUniformLocation(program, "u_pointer_vel"),
       u_dpr: gl.getUniformLocation(program, "u_dpr"),
+      u_mode: gl.getUniformLocation(program, "u_mode"),
     };
 
     glRef.current = gl;
@@ -97,14 +112,16 @@ export function DitherField({
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
     const isMobile = rect.width < ditherConfig.mobileBreakpoint;
     const scale = isMobile
       ? ditherConfig.mobileResolutionScale
       : ditherConfig.resolutionScale;
-    const dpr = Math.min(window.devicePixelRatio, ditherConfig.maxDpr) * scale;
+    const dpr = Math.min(window.devicePixelRatio || 1, ditherConfig.maxDpr) * scale;
 
-    const width = Math.floor(rect.width * dpr);
-    const height = Math.floor(rect.height * dpr);
+    const width = Math.max(1, Math.floor(rect.width * dpr));
+    const height = Math.max(1, Math.floor(rect.height * dpr));
 
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
@@ -115,7 +132,8 @@ export function DitherField({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
 
     // Check reduced motion preference
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -126,73 +144,152 @@ export function DitherField({
     motionQuery.addEventListener("change", onMotionChange);
 
     const gl = initGL(canvas);
-    if (!gl) return; // WebGL unavailable — graceful fallback
+    if (!gl) return;
 
     startTimeRef.current = performance.now();
     resize();
 
-    // Pointer tracking (imperative — no React state)
+    // Initial center target
+    const rect = canvas.getBoundingClientRect();
+    pointerTarget.current = {
+      x: rect.width * 0.5,
+      y: rect.height * 0.5,
+      active: 0,
+    };
+    pointerCurrent.current = {
+      x: rect.width * 0.5,
+      y: rect.height * 0.5,
+      active: 0,
+      vx: 0,
+      vy: 0,
+    };
+
+    // Pointer tracking with physical velocity calculation
     const onPointerMove = (e: PointerEvent) => {
-      if (reducedMotionRef.current) return;
-      const rect = canvas.getBoundingClientRect();
-      pointerRef.current.x = e.clientX - rect.left;
-      pointerRef.current.y = e.clientY - rect.top;
-      pointerRef.current.active = 1;
+      if (reducedMotionRef.current || !interactive) return;
+      const cRect = container.getBoundingClientRect();
+      const x = e.clientX - cRect.left;
+      const y = e.clientY - cRect.top;
+      
+      const now = performance.now();
+      const dt = Math.max(1, now - lastEventPos.current.t);
+      const dx = x - lastEventPos.current.x;
+      const dy = y - lastEventPos.current.y;
+      
+      const instantVx = (dx / dt) * 16.6;
+      const instantVy = (dy / dt) * 16.6;
+      
+      pointerTarget.current.x = x;
+      pointerTarget.current.y = y;
+      pointerTarget.current.active = 1.0;
+      
+      // Update velocity accumulator
+      pointerCurrent.current.vx = pointerCurrent.current.vx * 0.6 + instantVx * 0.4;
+      pointerCurrent.current.vy = pointerCurrent.current.vy * 0.6 + instantVy * 0.4;
+      
+      lastEventPos.current = { x, y, t: now };
     };
 
     const onPointerLeave = () => {
-      pointerRef.current.active = 0;
+      pointerTarget.current.active = 0.0;
     };
 
-    if (ditherConfig.pointerEnabled) {
-      canvas.addEventListener("pointermove", onPointerMove);
-      canvas.addEventListener("pointerleave", onPointerLeave);
+    if (interactive && ditherConfig.pointerEnabled) {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      container.addEventListener("pointerleave", onPointerLeave, { passive: true });
     }
 
-    // Visibility
+    // Visibility management (suspend RAF when tab is hidden)
     const onVisibility = () => {
       isVisibleRef.current = !document.hidden;
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    // IntersectionObserver — pause when offscreen
+    // Pause when offscreen via IntersectionObserver
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisibleRef.current = entry.isIntersecting && !document.hidden;
       },
-      { threshold: 0.05 }
+      { threshold: 0.02 }
     );
-    observer.observe(canvas);
+    observer.observe(container);
 
-    // Resize
     const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(canvas);
+    resizeObserver.observe(container);
 
-    // Render loop
+    // WebGL Context loss handler
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(rafRef.current);
+    };
+    const handleContextRestored = () => {
+      initGL(canvas);
+      resize();
+    };
+    canvas.addEventListener("webglcontextlost", handleContextLost, false);
+    canvas.addEventListener("webglcontextrestored", handleContextRestored, false);
+
+    // ─── Render Loop with Spring Physics ───
+    const modeInt = DITHER_MODE_MAP[mode] ?? 0;
+    const { stiffness, damping, velocityDecay, maxVelocity } = ditherConfig.physics;
+
     const render = () => {
-      if (isVisibleRef.current && glRef.current) {
+      if (isVisibleRef.current && glRef.current && canvas) {
         const u = uniformsRef.current;
+        const now = performance.now();
         const elapsed = reducedMotionRef.current
-          ? 5 // static time for reduced motion — shows a beautiful frozen state
-          : (performance.now() - startTimeRef.current) / 1000;
+          ? 14.8 // static elegant snapshot time
+          : (now - startTimeRef.current) * 0.001;
 
-        const dpr =
-          Math.min(window.devicePixelRatio, ditherConfig.maxDpr) *
-          (canvas.width < ditherConfig.mobileBreakpoint * ditherConfig.mobileResolutionScale
-            ? ditherConfig.mobileResolutionScale
-            : ditherConfig.resolutionScale);
+        // Spring-damper integration for pointer
+        if (!reducedMotionRef.current && interactive) {
+          const dx = pointerTarget.current.x - pointerCurrent.current.x;
+          const dy = pointerTarget.current.y - pointerCurrent.current.y;
+          
+          pointerCurrent.current.vx = (pointerCurrent.current.vx + dx * stiffness) * damping;
+          pointerCurrent.current.vy = (pointerCurrent.current.vy + dy * stiffness) * damping;
+          
+          pointerCurrent.current.x += pointerCurrent.current.vx;
+          pointerCurrent.current.y += pointerCurrent.current.vy;
+
+          // Smooth pointer active transition
+          const targetActive = pointerTarget.current.active;
+          pointerCurrent.current.active += (targetActive - pointerCurrent.current.active) * 0.08;
+        }
+
+        const vMag = Math.min(
+          Math.sqrt(
+            pointerCurrent.current.vx * pointerCurrent.current.vx +
+            pointerCurrent.current.vy * pointerCurrent.current.vy
+          ),
+          maxVelocity
+        );
+
+        const rect = canvas.getBoundingClientRect();
+        const isMobile = rect.width < ditherConfig.mobileBreakpoint;
+        const scale = isMobile
+          ? ditherConfig.mobileResolutionScale
+          : ditherConfig.resolutionScale;
+        const dpr = Math.min(window.devicePixelRatio || 1, ditherConfig.maxDpr) * scale;
 
         gl.uniform2f(u.u_resolution, canvas.width, canvas.height);
         gl.uniform1f(u.u_time, elapsed);
         gl.uniform2f(
           u.u_pointer,
-          pointerRef.current.x * dpr,
-          pointerRef.current.y * dpr
+          pointerCurrent.current.x * dpr,
+          pointerCurrent.current.y * dpr
         );
-        gl.uniform1f(u.u_pointer_active, pointerRef.current.active);
+        gl.uniform1f(u.u_pointer_active, pointerCurrent.current.active);
+        gl.uniform1f(u.u_pointer_vel, vMag);
         gl.uniform1f(u.u_dpr, dpr);
+        gl.uniform1i(u.u_mode, modeInt);
 
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        // In reduced motion, we only need to render one single crisp frame
+        if (reducedMotionRef.current) {
+          return;
+        }
       }
 
       rafRef.current = requestAnimationFrame(render);
@@ -202,26 +299,34 @@ export function DitherField({
 
     return () => {
       cancelAnimationFrame(rafRef.current);
-      canvas.removeEventListener("pointermove", onPointerMove);
-      canvas.removeEventListener("pointerleave", onPointerLeave);
+      if (interactive && ditherConfig.pointerEnabled) {
+        window.removeEventListener("pointermove", onPointerMove);
+        container.removeEventListener("pointerleave", onPointerLeave);
+      }
       document.removeEventListener("visibilitychange", onVisibility);
       motionQuery.removeEventListener("change", onMotionChange);
       observer.disconnect();
       resizeObserver.disconnect();
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
+      canvas.removeEventListener("webglcontextrestored", handleContextRestored);
     };
-  }, [initGL, resize]);
+  }, [initGL, resize, mode, interactive]);
 
   return (
-    <div className={`relative ${className}`} style={style}>
+    <div
+      ref={containerRef}
+      className={`relative overflow-hidden ${className}`}
+      style={style}
+    >
       <canvas
         ref={canvasRef}
-        className="w-full h-full block"
+        className="w-full h-full block pointer-events-none"
         aria-hidden="true"
         role="presentation"
       />
-      {/* Static fallback for no-WebGL */}
+      {/* Graceful fallback for non-WebGL / SSR */}
       <noscript>
-        <div className="absolute inset-0 bg-[var(--surface)]" />
+        <div className="absolute inset-0 bg-[var(--surface)] opacity-50" />
       </noscript>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
+import { CraftProbe } from "@/components/visuals/craft-probe.client";
 
 export const metadata: Metadata = {
   title: "About",
@@ -48,9 +49,13 @@ export default function AboutPage() {
       <section className="py-[var(--space-section)]">
         <Container>
           <div className="max-w-3xl stagger-in">
-            <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
-              About
-            </p>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--foreground)]" />
+              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
+                About
+              </p>
+            </div>
+
             <h1 className="text-[var(--text-4xl)] font-medium tracking-[-0.03em] leading-[1.08]">
               We started by building software for a business we understood.
             </h1>
@@ -70,19 +75,37 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      {/* Philosophy */}
+      {/* Craft Detail Section */}
       <section className="pb-[var(--space-section)]">
+        <Container>
+          <div className="max-w-3xl mb-8">
+            <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-2">
+              Engineering & Aesthetics
+            </p>
+            <h2 className="text-[var(--text-2xl)] font-medium tracking-[-0.025em]">
+              Obsessive attention to the underlying mechanics.
+            </h2>
+          </div>
+          <CraftProbe />
+        </Container>
+      </section>
+
+      {/* Philosophy */}
+      <section className="py-[var(--space-section)] bg-[var(--surface)]">
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <div className="lg:col-span-4">
               <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
                 How we think
               </p>
+              <p className="text-[var(--text-sm)] text-[var(--muted)] leading-[1.6]">
+                Core operating principles guiding every architecture, line of code, and client interaction.
+              </p>
             </div>
             <div className="lg:col-span-7 lg:col-start-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
                 {principles.map((p) => (
-                  <div key={p.title}>
+                  <div key={p.title} className="p-4 bg-[var(--background)] rounded-sm border border-[var(--border-subtle)]">
                     <h3 className="text-[var(--text-base)] font-medium tracking-[-0.01em]">
                       {p.title}
                     </h3>
@@ -97,8 +120,8 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      {/* Team placeholder */}
-      <section className="py-[var(--space-section)] bg-[var(--surface)]">
+      {/* Team / Structure */}
+      <section className="py-[var(--space-section)]">
         <Container>
           <div className="max-w-3xl mb-12">
             <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
@@ -114,19 +137,20 @@ export default function AboutPage() {
             </p>
           </div>
 
-          {/* Founder / team placeholders — typographic until real photos are supplied */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
-              { initials: "—", role: "Founder · Engineering" },
+              { role: "Founder · Systems Engineering", location: "Minnesota" },
             ].map((member, i) => (
-              <div key={i} className="group">
-                <div className="aspect-[3/4] bg-[var(--background)] border border-[var(--border)] rounded-sm flex items-center justify-center">
-                  <span className="text-[var(--text-3xl)] text-[var(--muted)] opacity-30 font-light">
-                    {member.initials}
-                  </span>
+              <div key={i} className="p-6 bg-[var(--surface)] border border-[var(--border)] rounded-sm">
+                <div className="flex items-center justify-between border-b border-[var(--border)] pb-3 mb-4">
+                  <span className="font-mono text-[10px] uppercase text-[var(--muted)]">Core Team</span>
+                  <span className="font-mono text-[10px] text-[var(--muted)]">{member.location}</span>
                 </div>
-                <p className="mt-4 font-mono text-[var(--text-xs)] text-[var(--muted)] tracking-[0.05em]">
+                <p className="text-[var(--text-lg)] font-medium">
                   {member.role}
+                </p>
+                <p className="mt-2 text-[var(--text-xs)] text-[var(--muted)]">
+                  10+ years engineering production platforms across transport, logistics, and data infrastructure.
                 </p>
               </div>
             ))}
@@ -135,7 +159,7 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-[var(--space-section)]">
+      <section className="py-[var(--space-section)] bg-[var(--surface-subtle)] border-t border-[var(--border)]">
         <Container>
           <div className="max-w-2xl">
             <h2 className="text-[var(--text-3xl)] font-medium tracking-[-0.025em] leading-[1.1]">

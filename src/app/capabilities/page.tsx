@@ -16,9 +16,13 @@ export default function CapabilitiesPage() {
       <section className="py-[var(--space-section)]">
         <Container>
           <div className="max-w-3xl stagger-in">
-            <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
-              Capabilities
-            </p>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--foreground)]" />
+              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
+                Capabilities
+              </p>
+            </div>
+
             <h1 className="text-[var(--text-4xl)] font-medium tracking-[-0.03em] leading-[1.08]">
               Engineering capability for serious software problems.
             </h1>
@@ -39,18 +43,26 @@ export default function CapabilitiesPage() {
               <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
                 Core capabilities
               </p>
+              <p className="text-[var(--text-sm)] text-[var(--muted)] leading-[1.6]">
+                Structured for technical precision, durability, and production readiness.
+              </p>
             </div>
             <div className="lg:col-span-7 lg:col-start-6">
               <ul className="flex flex-col">
                 {capabilities.map((cap, i) => (
                   <li
                     key={cap}
-                    className="py-4 border-b border-[var(--border)] first:pt-0 last:border-b-0 flex items-center gap-4"
+                    className="group py-4 border-b border-[var(--border)] first:pt-0 last:border-b-0 flex items-center justify-between transition-colors duration-150 ease-[var(--ease-out)] hover:bg-[var(--surface-subtle)] px-2 -mx-2 rounded-sm"
                   >
-                    <span className="font-mono text-[10px] text-[var(--muted)] opacity-50 shrink-0">
-                      {String(i + 1).padStart(2, "0")}
+                    <div className="flex items-center gap-4">
+                      <span className="font-mono text-[10px] text-[var(--muted)] opacity-50 shrink-0 group-hover:opacity-100 group-hover:text-[var(--foreground)]">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-[var(--text-base)] font-medium">{cap}</span>
+                    </div>
+                    <span className="font-mono text-[10px] text-[var(--muted)] opacity-0 group-hover:opacity-60 transition-opacity duration-150">
+                      VERIFIED
                     </span>
-                    <span className="text-[var(--text-base)]">{cap}</span>
                   </li>
                 ))}
               </ul>
@@ -98,7 +110,7 @@ export default function CapabilitiesPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--border)]">
             {engagementModels.map((model) => (
-              <div key={model.title} className="bg-[var(--background)] p-8">
+              <div key={model.title} className="bg-[var(--background)] p-8 transition-colors duration-150 hover:bg-[var(--surface-subtle)]">
                 <h3 className="text-[var(--text-lg)] font-medium tracking-[-0.02em]">
                   {model.title}
                 </h3>
@@ -127,7 +139,6 @@ export default function CapabilitiesPage() {
               organizations, prime contractors, and regulated industries.
             </p>
 
-            {/* Only show procurement details that are populated */}
             {(procurement.uei || procurement.cage || procurement.naics.length > 0) && (
               <div className="mt-8 grid grid-cols-2 gap-6 border-t border-[var(--border)] pt-6">
                 {procurement.uei && (
@@ -135,7 +146,7 @@ export default function CapabilitiesPage() {
                     <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
                       UEI
                     </p>
-                    <p className="mt-1 text-[var(--text-sm)]">
+                    <p className="mt-1 text-[var(--text-sm)] font-medium">
                       {procurement.uei}
                     </p>
                   </div>
@@ -145,7 +156,7 @@ export default function CapabilitiesPage() {
                     <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
                       CAGE
                     </p>
-                    <p className="mt-1 text-[var(--text-sm)]">
+                    <p className="mt-1 text-[var(--text-sm)] font-medium">
                       {procurement.cage}
                     </p>
                   </div>

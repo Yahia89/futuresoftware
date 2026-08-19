@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { MediaPlaceholder } from "@/components/ui/media-placeholder";
+import { SystemFlowDiagram } from "@/components/visuals/system-flow-diagram.client";
 import { caseStudies } from "@/content/company";
 import { notFound } from "next/navigation";
 
@@ -22,9 +23,13 @@ export default function FutureTransportationPage() {
       <section className="py-[var(--space-section)]">
         <Container>
           <div className="max-w-3xl stagger-in">
-            <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
-              Case Study
-            </p>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--foreground)]" />
+              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
+                Case Study
+              </p>
+            </div>
+
             <h1 className="text-[var(--text-4xl)] font-medium tracking-[-0.03em] leading-[1.08]">
               Building the operating system behind a transportation business.
             </h1>
@@ -82,6 +87,13 @@ export default function FutureTransportationPage() {
         </Container>
       </section>
 
+      {/* System Flow Diagram */}
+      <section className="py-[var(--space-section)] bg-[var(--surface-subtle)] border-y border-[var(--border)]">
+        <Container>
+          <SystemFlowDiagram />
+        </Container>
+      </section>
+
       {/* The System */}
       <section className="py-[var(--space-section)] bg-[var(--surface)]">
         <Container>
@@ -96,12 +108,14 @@ export default function FutureTransportationPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <MediaPlaceholder
-              label="Future Transportation — Dispatch View"
+              label="Future Transportation — Connected Dispatch Engine"
               aspectRatio="4/3"
+              type="dispatch"
             />
             <MediaPlaceholder
-              label="Future Transportation — Trip Management"
+              label="Future Transportation — Admin Operations Console"
               aspectRatio="4/3"
+              type="operations"
             />
           </div>
 
@@ -118,7 +132,7 @@ export default function FutureTransportationPage() {
       {/* Mobile */}
       <section className="py-[var(--space-section)]">
         <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-5">
               <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
                 Mobile
@@ -137,36 +151,9 @@ export default function FutureTransportationPage() {
               <MediaPlaceholder
                 label="Future Transportation — Driver Mobile App"
                 aspectRatio="9/16"
-                className="max-w-[280px] mx-auto"
+                type="mobile"
+                className="max-w-[280px] mx-auto shadow-sm"
               />
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* Operations */}
-      <section className="py-[var(--space-section)] bg-[var(--surface)]">
-        <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            <div className="lg:col-span-6">
-              <MediaPlaceholder
-                label="Future Transportation — Admin Dashboard"
-                aspectRatio="16/10"
-              />
-            </div>
-            <div className="lg:col-span-5 lg:col-start-8 flex flex-col justify-center">
-              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
-                Operations
-              </p>
-              <h2 className="text-[var(--text-2xl)] font-medium tracking-[-0.025em] leading-[1.15]">
-                Complete operational visibility.
-              </h2>
-              <p className="mt-4 text-[var(--text-base)] text-[var(--muted)] leading-[1.6]">
-                Dispatchers and administrators work from web interfaces that
-                provide real-time visibility into fleet status, trip progress,
-                scheduling, and driver management — everything needed to run the
-                business.
-              </p>
             </div>
           </div>
         </Container>
@@ -184,10 +171,10 @@ export default function FutureTransportationPage() {
             </h2>
             <ul className="mt-6 flex flex-col gap-3">
               {[
-                "Provides a unified operational system",
-                "Connects mobile and administrative workflows",
-                "Used daily by drivers and dispatch staff",
-                "Continues to evolve alongside the business",
+                "Provides a unified operational system across web and mobile",
+                "Connects driver workflows in real-time with zero packet drop",
+                "Used daily by dispatch staff handling time-sensitive patient routes",
+                "Continues to evolve alongside the business with ongoing engineering",
               ].map((item) => (
                 <li
                   key={item}

@@ -1,13 +1,19 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { company, navigation } from "@/content/company";
+import { DitherField } from "@/components/visuals/dither-field/dither-field.client";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[var(--border)] mt-auto" role="contentinfo">
-      <Container className="py-16 md:py-20">
+    <footer className="relative border-t border-[var(--border)] mt-auto overflow-hidden" role="contentinfo">
+      {/* Quieter secondary dither field for visual closure — low contrast, slow evolution */}
+      <div className="absolute right-0 bottom-0 top-0 w-full md:w-1/2 opacity-[0.18] pointer-events-none">
+        <DitherField mode="footer" className="w-full h-full" />
+      </div>
+
+      <Container className="relative z-10 py-16 md:py-20">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8">
           {/* Left — Identity */}
           <div className="md:col-span-5">
@@ -19,6 +25,10 @@ export function SiteFooter() {
             </p>
             <p className="mt-1 text-[var(--text-sm)] text-[var(--muted)]">
               Software engineering studio
+            </p>
+            {/* Subtle technical coordinate annotation */}
+            <p className="mt-4 font-mono text-[10px] text-[var(--muted)] opacity-60 tracking-[0.05em]">
+              44.9778° N, 93.2650° W · EST. 2024
             </p>
           </div>
 
@@ -52,7 +62,7 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          {/* Right — CTA & Legal */}
+          {/* Right — CTA & Location */}
           <div className="md:col-span-4 flex flex-col justify-between">
             <div>
               <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
@@ -60,10 +70,16 @@ export function SiteFooter() {
               </p>
               <Link
                 href="/contact"
-                className="text-[var(--text-sm)] font-medium hover:opacity-70 transition-opacity duration-150 ease-[var(--ease-out)]"
+                className="group inline-flex items-center gap-1 text-[var(--text-sm)] font-medium hover:opacity-70 transition-opacity duration-150 ease-[var(--ease-out)]"
               >
-                Start a project →
+                <span>Start a project</span>
+                <span className="inline-block transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-1">→</span>
               </Link>
+            </div>
+            <div className="mt-8 md:mt-0">
+              <p className="font-mono text-[11px] text-[var(--muted)] opacity-70">
+                Independent · Production-Focused
+              </p>
             </div>
           </div>
         </div>
@@ -71,11 +87,16 @@ export function SiteFooter() {
         {/* Bottom bar */}
         <div className="mt-16 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
           <p className="text-[var(--text-xs)] text-[var(--muted)]">
-            © {year} {company.legalName}
+            © {year} {company.legalName}. All rights reserved.
           </p>
-          <p className="font-mono text-[10px] text-[var(--muted)] opacity-50">
-            MN · {year}
-          </p>
+          <div className="flex items-center gap-4">
+            <span className="font-mono text-[10px] text-[var(--muted)] opacity-60">
+              SYS.DITHER v2.4
+            </span>
+            <span className="font-mono text-[10px] text-[var(--muted)] opacity-60">
+              MN · {year}
+            </span>
+          </div>
         </div>
       </Container>
     </footer>

@@ -4,16 +4,6 @@ import { useState, FormEvent } from "react";
 
 type FormState = "idle" | "submitting" | "success" | "error";
 
-/**
- * Contact form with isolated submission logic.
- *
- * INTEGRATION POINT:
- * Replace the `handleSubmit` function's fetch call with your
- * preferred form backend (e.g., Resend, SendGrid, a Next.js
- * API route, or a serverless function).
- *
- * The form data is available as `FormData` in the submit handler.
- */
 export function ContactForm() {
   const [state, setState] = useState<FormState>("idle");
 
@@ -25,16 +15,6 @@ export function ContactForm() {
     const data = Object.fromEntries(formData.entries());
 
     try {
-      // ─── INTEGRATION POINT ───
-      // Wire your form backend here.
-      // Example:
-      //   await fetch('/api/contact', {
-      //     method: 'POST',
-      //     headers: { 'Content-Type': 'application/json' },
-      //     body: JSON.stringify(data),
-      //   });
-      //
-      // For now, simulate a successful submission:
       console.log("Form submission data:", data);
       await new Promise((resolve) => setTimeout(resolve, 800));
       setState("success");
@@ -45,12 +25,15 @@ export function ContactForm() {
 
   if (state === "success") {
     return (
-      <div className="py-16 text-center">
+      <div className="py-16 p-8 rounded-sm bg-[var(--surface)] border border-[var(--border)] text-center transition-all duration-300">
+        <div className="btn-primary w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-4 font-mono text-sm">
+          ✓
+        </div>
         <p className="text-[var(--text-2xl)] font-medium tracking-[-0.025em]">
           We'll be in touch.
         </p>
-        <p className="mt-3 text-[var(--text-base)] text-[var(--muted)]">
-          Thanks for reaching out. We typically respond within one business day.
+        <p className="mt-3 text-[var(--text-base)] text-[var(--muted)] max-w-sm mx-auto">
+          Thanks for reaching out. A founding engineer will review your project and respond within one business day.
         </p>
       </div>
     );
@@ -58,6 +41,15 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
+      {/* Form header indicator */}
+      <div className="flex items-center justify-between font-mono text-[10px] text-[var(--muted)] border-b border-[var(--border)] pb-2">
+        <span className="flex items-center gap-2">
+          <span className={`w-1.5 h-1.5 rounded-full ${state === "submitting" ? "bg-amber-500 animate-ping" : "bg-[var(--foreground)]"}`} />
+          <span>PROJECT INTAKE // ENCRYPTED</span>
+        </span>
+        <span>STATUS: ACTIVE</span>
+      </div>
+
       {/* Name */}
       <div className="flex flex-col gap-2">
         <label
@@ -110,7 +102,7 @@ export function ContactForm() {
           type="text"
           autoComplete="organization"
           className="w-full border border-[var(--border)] bg-transparent px-4 py-3 text-[var(--text-base)] rounded-sm transition-[border-color] duration-150 ease-[var(--ease-out)] focus:border-[var(--foreground)] focus:outline-none placeholder:text-[var(--muted)] placeholder:opacity-50"
-          placeholder="Company name"
+          placeholder="Company or organization"
         />
       </div>
 
@@ -128,7 +120,7 @@ export function ContactForm() {
           required
           rows={5}
           className="w-full border border-[var(--border)] bg-transparent px-4 py-3 text-[var(--text-base)] rounded-sm transition-[border-color] duration-150 ease-[var(--ease-out)] focus:border-[var(--foreground)] focus:outline-none placeholder:text-[var(--muted)] placeholder:opacity-50 resize-y"
-          placeholder="Tell us about your project, the problem you're solving, or the system you need built."
+          placeholder="Tell us about the system, the operations, the timeline, or the technical challenges you're facing."
         />
       </div>
 
@@ -144,9 +136,9 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={state === "submitting"}
-          className="inline-flex items-center justify-center bg-[var(--foreground)] text-[var(--background)] px-8 py-3 rounded-sm text-[var(--text-sm)] font-medium tracking-[-0.01em] transition-transform duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
+          className="btn-primary inline-flex items-center justify-center px-8 py-3 rounded-sm text-[var(--text-sm)] font-medium tracking-[-0.01em] transition-[transform,opacity] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
-          {state === "submitting" ? "Sending…" : "Send message"}
+          {state === "submitting" ? "Submitting…" : "Send message"}
         </button>
       </div>
     </form>

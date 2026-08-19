@@ -13,13 +13,11 @@ export function Button({
   className?: string;
 } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-medium transition-transform 160ms ease-out active:scale-[0.97] select-none";
+    "inline-flex items-center justify-center gap-2 font-medium transition-[transform,background-color,border-color,opacity] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] select-none cursor-pointer px-6 py-3 rounded-sm text-[var(--text-sm)] tracking-[-0.01em]";
 
   const variants = {
-    primary:
-      "bg-[var(--foreground)] text-[var(--background)] px-6 py-3 rounded-sm text-[var(--text-sm)] tracking-[-0.01em] hover:opacity-90",
-    secondary:
-      "border border-[var(--border)] px-6 py-3 rounded-sm text-[var(--text-sm)] tracking-[-0.01em] hover:border-[var(--muted)]",
+    primary: "btn-primary",
+    secondary: "btn-secondary",
   };
 
   const classes = `${base} ${variants[variant]} ${className}`;
@@ -51,11 +49,11 @@ export function LinkArrow({
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center gap-1.5 font-medium text-[var(--text-sm)] tracking-[-0.01em] ${className}`}
+      className={`group inline-flex items-center gap-1.5 font-medium text-[var(--text-sm)] tracking-[-0.01em] transition-opacity duration-150 ease-[var(--ease-out)] hover:opacity-80 ${className}`}
     >
-      {children}
+      <span>{children}</span>
       <span
-        className="inline-block transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-1"
+        className="inline-block transition-transform duration-200 ease-[var(--ease-out)] md:group-hover:translate-x-1"
         aria-hidden="true"
       >
         →
