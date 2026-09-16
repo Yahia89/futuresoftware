@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
+import { PageStructuredData } from "@/components/seo/page-structured-data";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { MediaPlaceholder } from "@/components/ui/media-placeholder";
@@ -8,32 +9,29 @@ import { notFound } from "next/navigation";
 
 const study = caseStudies.find((c) => c.slug === "future-transportation");
 
-export const metadata: Metadata = {
-  title: "Future Transportation — Case Study",
-  description:
-    "How we built a connected transportation operations platform — dispatch, driver workflows, trip management, and mobile tools — for a real operating NEMT provider.",
-};
+export const metadata = pageMetadata("/work/future-transportation");
 
 export default function FutureTransportationPage() {
   if (!study) return notFound();
 
   return (
     <div className="pt-[var(--header-height)]">
+      <PageStructuredData path="/work/future-transportation" />
       {/* Hero */}
       <section className="py-[var(--space-section)]">
         <Container>
-          <div className="max-w-3xl stagger-in">
+          <div className="max-w-3xl">
             <div className="flex items-center gap-2 mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--foreground)]" />
-              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
+              <p className="font-mono text-[length:var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
                 Case Study
               </p>
             </div>
 
-            <h1 className="text-[var(--text-4xl)] font-medium tracking-[-0.03em] leading-[1.08]">
+            <h1 className="text-[length:var(--text-4xl)] font-medium tracking-[-0.03em] leading-[1.08]">
               Building the operating system behind an active transportation fleet.
             </h1>
-            <p className="mt-5 text-[var(--text-lg)] text-[var(--muted)] leading-[1.55] max-w-xl">
+            <p className="mt-5 text-[length:var(--text-lg)] text-[var(--muted)] leading-[1.55] max-w-xl">
               Future Software originated directly from our sister company, Future Transportation LLC. Rather than speculating on software requirements from the outside, we engineered a connected operations platform from inside a live non-emergency medical transportation business.
             </p>
           </div>
@@ -50,7 +48,7 @@ export default function FutureTransportationPage() {
                 <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)] mb-1">
                   {item.label}
                 </p>
-                <p className="text-[var(--text-sm)] font-medium">
+                <p className="text-[length:var(--text-sm)] font-medium">
                   {item.value}
                 </p>
               </div>
@@ -64,19 +62,19 @@ export default function FutureTransportationPage() {
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <div className="lg:col-span-4">
-              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
+              <p className="font-mono text-[length:var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
                 The challenge
               </p>
             </div>
             <div className="lg:col-span-7 lg:col-start-6">
-              <p className="text-[var(--text-lg)] leading-[1.6]">
+              <p className="text-[length:var(--text-lg)] leading-[1.6]">
                 Transportation operations are inherently complex. Coordinating
                 trips, drivers, schedules, locations, status updates, and
                 communications across an entire operation requires systems that
                 work together — not a patchwork of spreadsheets, phone calls,
                 and disconnected tools.
               </p>
-              <p className="mt-4 text-[var(--text-base)] text-[var(--muted)] leading-[1.6]">
+              <p className="mt-4 text-[length:var(--text-base)] text-[var(--muted)] leading-[1.6]">
                 Future Transportation LLC needed a unified platform that could
                 handle the full lifecycle of their operations: from scheduling
                 and dispatch through driver assignment, real-time tracking, trip
@@ -98,10 +96,10 @@ export default function FutureTransportationPage() {
       <section className="py-[var(--space-section)] bg-[var(--surface)]">
         <Container>
           <div className="max-w-3xl mb-12">
-            <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
+            <p className="font-mono text-[length:var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
               The system
             </p>
-            <h2 className="text-[var(--text-3xl)] font-medium tracking-[-0.025em] leading-[1.1]">
+            <h2 className="text-[length:var(--text-3xl)] font-medium tracking-[-0.025em] leading-[1.1]">
               One platform connecting every layer of the operation.
             </h2>
           </div>
@@ -119,7 +117,7 @@ export default function FutureTransportationPage() {
             />
           </div>
 
-          <p className="mt-10 text-[var(--text-base)] text-[var(--muted)] leading-[1.6] max-w-2xl">
+          <p className="mt-10 text-[length:var(--text-base)] text-[var(--muted)] leading-[1.6] max-w-2xl">
             The platform brings dispatch, driver workflows, trip operations,
             scheduling, communications, and operational administration into a
             single connected system. Administrative staff manage operations
@@ -134,13 +132,13 @@ export default function FutureTransportationPage() {
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-5">
-              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
+              <p className="font-mono text-[length:var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
                 Mobile
               </p>
-              <h2 className="text-[var(--text-2xl)] font-medium tracking-[-0.025em] leading-[1.15]">
+              <h2 className="text-[length:var(--text-2xl)] font-medium tracking-[-0.025em] leading-[1.15]">
                 A driver experience designed for the road.
               </h2>
-              <p className="mt-4 text-[var(--text-base)] text-[var(--muted)] leading-[1.6]">
+              <p className="mt-4 text-[length:var(--text-base)] text-[var(--muted)] leading-[1.6]">
                 iOS and Android applications give drivers everything they need:
                 trip details, navigation, status updates, and communication — all
                 built around the actual workflow of completing trips, not a
@@ -163,22 +161,22 @@ export default function FutureTransportationPage() {
       <section className="py-[var(--space-section)]">
         <Container>
           <div className="max-w-2xl">
-            <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
+            <p className="font-mono text-[length:var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
               Outcome
             </p>
-            <h2 className="text-[var(--text-3xl)] font-medium tracking-[-0.025em] leading-[1.1]">
+            <h2 className="text-[length:var(--text-3xl)] font-medium tracking-[-0.025em] leading-[1.1]">
               Now used in live operations.
             </h2>
             <ul className="mt-6 flex flex-col gap-3">
               {[
                 "Provides a unified operational system connecting web dispatch and mobile field apps",
-                "Store-and-forward sync architecture protecting driver workflows in intermittent cellular zones",
+                "Connects dispatch decisions with driver trip details and status updates",
                 "Used daily by dispatch staff and drivers handling patient transportation across Minnesota",
                 "Direct continuous feedback loop between operational drivers and the engineering studio",
               ].map((item) => (
                 <li
                   key={item}
-                  className="text-[var(--text-base)] text-[var(--muted)] flex items-start gap-3"
+                  className="text-[length:var(--text-base)] text-[var(--muted)] flex items-start gap-3"
                 >
                   <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[var(--foreground)] shrink-0" />
                   {item}
@@ -190,20 +188,20 @@ export default function FutureTransportationPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-[var(--space-section)] bg-[var(--foreground)] text-[var(--background)]">
+      <section className="ink-panel py-[var(--space-section)] bg-[var(--foreground)] text-[var(--background)]">
         <Container>
           <div className="max-w-2xl">
-            <h2 className="text-[var(--text-3xl)] font-medium tracking-[-0.025em] leading-[1.1]">
+            <h2 className="text-[length:var(--text-3xl)] font-medium tracking-[-0.025em] leading-[1.1]">
               Building something operationally complex?
             </h2>
-            <p className="mt-4 text-[var(--text-base)] opacity-60 leading-[1.6]">
+            <p className="mt-4 text-[length:var(--text-base)] text-[var(--on-ink-secondary)] leading-[1.6]">
               We specialize in turning complex operations into well-engineered
               software systems.
             </p>
             <div className="mt-8">
               <Button
                 href="/contact"
-                className="!bg-[var(--background)] !text-[var(--foreground)]"
+                variant="inverse"
               >
                 Start a conversation
               </Button>

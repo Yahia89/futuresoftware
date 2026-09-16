@@ -1,20 +1,17 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
+import { PageStructuredData } from "@/components/seo/page-structured-data";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { services } from "@/content/company";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description:
-    "Product engineering, web and mobile development, backend infrastructure, modernization, and technical consulting.",
-};
+export const metadata = pageMetadata("/services");
 
 const abstractSchematics = [
   // 01: Product Engineering
   {
     schema: "SPEC // ARCH // TEST // PROD",
     diagram: (
-      <svg className="w-full h-8 text-[var(--muted)] opacity-60" viewBox="0 0 260 32" fill="none" stroke="currentColor">
+      <svg aria-hidden="true" className="w-full h-8 text-[var(--muted)]" viewBox="0 0 260 32" fill="none" stroke="currentColor">
         <rect x="2" y="6" width="48" height="20" rx="2" strokeWidth="1" />
         <text x="26" y="19" textAnchor="middle" fill="currentColor" fontSize="8" fontFamily="monospace">SPEC</text>
         <path d="M50 16 L74 16" strokeWidth="1" strokeDasharray="2 2" />
@@ -33,7 +30,7 @@ const abstractSchematics = [
   {
     schema: "EDGE // SSR // PERSISTENCE",
     diagram: (
-      <svg className="w-full h-8 text-[var(--muted)] opacity-60" viewBox="0 0 260 32" fill="none" stroke="currentColor">
+      <svg aria-hidden="true" className="w-full h-8 text-[var(--muted)]" viewBox="0 0 260 32" fill="none" stroke="currentColor">
         <path d="M10 8 H 250 M 10 16 H 250 M 10 24 H 250" strokeWidth="1" strokeDasharray="4 4" />
         <circle cx="60" cy="16" r="4" fill="var(--foreground)" />
         <circle cx="130" cy="16" r="4" fill="currentColor" />
@@ -45,7 +42,7 @@ const abstractSchematics = [
   {
     schema: "CROSS-PLATFORM // SYNC // OFFLINE",
     diagram: (
-      <svg className="w-full h-8 text-[var(--muted)] opacity-60" viewBox="0 0 260 32" fill="none" stroke="currentColor">
+      <svg aria-hidden="true" className="w-full h-8 text-[var(--muted)]" viewBox="0 0 260 32" fill="none" stroke="currentColor">
         <rect x="30" y="4" width="28" height="24" rx="2" strokeWidth="1" />
         <path d="M58 16 L100 16 M160 16 L202 16" strokeWidth="1" strokeDasharray="2 2" />
         <rect x="100" y="8" width="60" height="16" rx="2" strokeWidth="1" fill="var(--surface-subtle)" />
@@ -58,7 +55,7 @@ const abstractSchematics = [
   {
     schema: "INGEST // QUEUE // WORKER // API",
     diagram: (
-      <svg className="w-full h-8 text-[var(--muted)] opacity-60" viewBox="0 0 260 32" fill="none" stroke="currentColor">
+      <svg aria-hidden="true" className="w-full h-8 text-[var(--muted)]" viewBox="0 0 260 32" fill="none" stroke="currentColor">
         <circle cx="30" cy="16" r="6" strokeWidth="1" />
         <path d="M36 16 L80 16" strokeWidth="1" />
         <rect x="80" y="6" width="90" height="20" rx="2" strokeWidth="1" />
@@ -72,7 +69,7 @@ const abstractSchematics = [
   {
     schema: "ISOLATE // STRANGLE // MIGRATE",
     diagram: (
-      <svg className="w-full h-8 text-[var(--muted)] opacity-60" viewBox="0 0 260 32" fill="none" stroke="currentColor">
+      <svg aria-hidden="true" className="w-full h-8 text-[var(--muted)]" viewBox="0 0 260 32" fill="none" stroke="currentColor">
         <rect x="20" y="6" width="60" height="20" rx="1" strokeWidth="1" strokeDasharray="2 2" />
         <text x="50" y="19" textAnchor="middle" fill="currentColor" fontSize="8" fontFamily="monospace">LEGACY</text>
         <path d="M80 16 L160 16" strokeWidth="1.5" />
@@ -85,7 +82,7 @@ const abstractSchematics = [
   {
     schema: "AUDIT // ROADMAP // EXECUTION",
     diagram: (
-      <svg className="w-full h-8 text-[var(--muted)] opacity-60" viewBox="0 0 260 32" fill="none" stroke="currentColor">
+      <svg aria-hidden="true" className="w-full h-8 text-[var(--muted)]" viewBox="0 0 260 32" fill="none" stroke="currentColor">
         <path d="M20 26 L80 16 L160 20 L240 6" strokeWidth="1.5" />
         <circle cx="20" cy="26" r="3" fill="currentColor" />
         <circle cx="80" cy="16" r="3" fill="currentColor" />
@@ -99,21 +96,22 @@ const abstractSchematics = [
 export default function ServicesPage() {
   return (
     <div className="pt-[var(--header-height)]">
+      <PageStructuredData path="/services" />
       {/* Hero */}
       <section className="py-[var(--space-section)]">
         <Container>
-          <div className="max-w-3xl stagger-in">
+          <div className="max-w-3xl">
             <div className="flex items-center gap-2 mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--foreground)]" />
-              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
+              <p className="font-mono text-[length:var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
                 Services
               </p>
             </div>
 
-            <h1 className="text-[var(--text-4xl)] font-medium tracking-[-0.03em] leading-[1.08]">
+            <h1 className="text-[length:var(--text-4xl)] font-medium tracking-[-0.03em] leading-[1.08]">
               From idea to production software.
             </h1>
-            <p className="mt-5 text-[var(--text-lg)] text-[var(--muted)] leading-[1.55] max-w-xl">
+            <p className="mt-5 text-[length:var(--text-lg)] text-[var(--muted)] leading-[1.55] max-w-xl">
               Future Software combines product thinking, design engineering, and
               software engineering into one engagement. We don't hand off between
               teams — we build.
@@ -129,30 +127,31 @@ export default function ServicesPage() {
             {services.map((service, i) => (
               <div
                 key={service.id}
+                id={service.id}
                 className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-12 border-b border-[var(--border)] first:pt-0 last:border-b-0"
               >
                 {/* Index */}
                 <div className="lg:col-span-1">
-                  <span className="font-mono text-[var(--text-xs)] text-[var(--muted)] font-medium">
+                  <span className="font-mono text-[length:var(--text-xs)] text-[var(--muted)] font-medium">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                 </div>
 
                 {/* Title & Summary */}
                 <div className="lg:col-span-4">
-                  <h2 className="text-[var(--text-xl)] font-medium tracking-[-0.02em]">
+                  <h2 className="text-[length:var(--text-xl)] font-medium tracking-[-0.02em]">
                     {service.title}
                   </h2>
-                  <p className="mt-2 text-[var(--text-base)] text-[var(--muted)] leading-[1.6]">
+                  <p className="mt-2 text-[length:var(--text-base)] text-[var(--muted)] leading-[1.6]">
                     {service.summary}
                   </p>
 
                   {/* Procedural Abstract Diagram */}
                   <div className="mt-6 p-3 bg-[var(--surface)] border border-[var(--border)] rounded-sm">
                     <span className="font-mono text-[9px] text-[var(--muted)] uppercase tracking-wider block mb-2">
-                      {abstractSchematics[i]?.schema}
+                      {abstractSchematics[({ "mobile-development": 2, "web-applications": 1 } as Record<string, number>)[service.id] ?? i]?.schema}
                     </span>
-                    {abstractSchematics[i]?.diagram}
+                    {abstractSchematics[({ "mobile-development": 2, "web-applications": 1 } as Record<string, number>)[service.id] ?? i]?.diagram}
                   </div>
                 </div>
 
@@ -162,9 +161,9 @@ export default function ServicesPage() {
                     {service.details.map((detail) => (
                       <li
                         key={detail}
-                        className="text-[var(--text-sm)] text-[var(--muted)] flex items-start gap-3"
+                        className="text-[length:var(--text-sm)] text-[var(--muted)] flex items-start gap-3"
                       >
-                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[var(--foreground)] opacity-30 shrink-0" />
+                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
                         <span>{detail}</span>
                       </li>
                     ))}
@@ -180,10 +179,10 @@ export default function ServicesPage() {
       <section className="py-[var(--space-section)] bg-[var(--surface)]">
         <Container>
           <div className="max-w-2xl">
-            <h2 className="text-[var(--text-3xl)] font-medium tracking-[-0.025em] leading-[1.1]">
+            <h2 className="text-[length:var(--text-3xl)] font-medium tracking-[-0.025em] leading-[1.1]">
               Have a project in mind?
             </h2>
-            <p className="mt-4 text-[var(--text-base)] text-[var(--muted)] leading-[1.6]">
+            <p className="mt-4 text-[length:var(--text-base)] text-[var(--muted)] leading-[1.6]">
               We'd like to hear about what you're building and how we can help.
             </p>
             <div className="mt-8">

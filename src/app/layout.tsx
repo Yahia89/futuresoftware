@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { company } from "@/content/company";
+import { pageMetadata } from "@/lib/metadata";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,28 +17,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(company.url),
+  ...pageMetadata("/"),
+  metadataBase: new URL(company.canonicalOrigin),
   title: {
-    default: `${company.name} — Software Engineering Studio`,
-    template: `%s — ${company.name}`,
+    default: "Future Software | Custom Software, Web & Mobile Development",
+    template: `%s | ${company.name}`,
   },
-  description: company.description,
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: company.name,
-    title: `${company.name} — Software Engineering Studio`,
-    description: company.description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${company.name} — Software Engineering Studio`,
-    description: company.description,
-  },
+  applicationName: company.name,
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
   robots: {
     index: true,
     follow: true,
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f5f2eb",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -47,8 +45,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-[var(--background)] focus:text-[var(--foreground)] focus:px-5 focus:py-3 focus:rounded-sm focus:font-medium">
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
         <SiteFooter />
       </body>
     </html>

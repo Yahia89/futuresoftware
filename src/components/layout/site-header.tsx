@@ -2,151 +2,83 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Container } from "@/components/ui/container";
 import { navigation, company } from "@/content/company";
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-  // Close mobile menu on route change
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
+  useEffect(() => { dialogRef.current?.close(); }, [pathname]);
 
-  // Track scroll for subtle header state change
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 30);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Lock body scroll when mobile menu is open
-  useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => { if (desktop.matches) dialogRef.current?.close(); };
+    desktop.addEventListener("change", closeOnDesktop);
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      desktop.removeEventListener("change", closeOnDesktop);
     };
   }, [mobileOpen]);
 
+  function closeMenu() { dialogRef.current?.close(); }
+
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-200 ease-[var(--ease-out)] ${
-        scrolled
-          ? "bg-[var(--background)]/90 backdrop-blur-md border-b border-[var(--border)]"
-          : "bg-transparent border-b border-transparent"
-      }`}
-      style={{ height: "var(--header-height)" }}
-    >
-      <Container className="h-full flex items-center justify-between">
-        {/* Wordmark */}
-        <Link
-          href="/"
-          className="font-medium text-[var(--text-sm)] tracking-[-0.02em] select-none hover:opacity-80 transition-opacity duration-150 ease-[var(--ease-out)]"
-        >
-          {company.name}
+    <header className="site-header">
+      <Container className="h-full flex items-center justify-between gap-6">
+        <Link href="/" className="wordmark" aria-label="Future Software home">
+          <span className="brand-aperture" aria-hidden="true" />
+          <span translate="no">{company.name}</span>
         </Link>
-
-        {/* Desktop Navigation */}
-        <nav
-          className="hidden md:flex items-center gap-8"
-          aria-label="Main navigation"
-        >
-          {navigation.main.map((item) => {
-            const isActive =
-              pathname === item.href || pathname.startsWith(item.href + "/");
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`relative text-[var(--text-sm)] tracking-[-0.01em] transition-opacity duration-150 ease-[var(--ease-out)] ${
-                  isActive
-                    ? "opacity-100 font-medium"
-                    : "opacity-60 hover:opacity-100"
-                }`}
-              >
-                {item.label}
-                {isActive && (
-                  <span
-                    className="absolute -bottom-1 left-0 right-0 h-px bg-[var(--foreground)]"
-                    aria-hidden="true"
-                  />
-                )}
-              </Link>
-            );
-          })}
-          <Link
-            href={navigation.cta.href}
-            className="btn-primary text-[var(--text-sm)] tracking-[-0.01em] px-4 py-2 rounded-sm transition-[transform,opacity] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] font-medium"
-          >
-            {navigation.cta.label}
-          </Link>
+        <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">
+          {navigation.main.map((item) => (
+            <Link key={item.href} href={item.href} className="nav-link" aria-current={isActive(item.href) ? "page" : undefined}>{item.label}</Link>
+          ))}
+          <Link href={navigation.cta.href} className="btn-primary button px-4 py-2 text-[length:var(--text-sm)]" aria-current={pathname === "/contact" ? "page" : undefined}>{navigation.cta.label}</Link>
         </nav>
-
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          className="md:hidden p-2 -mr-2 cursor-pointer select-none"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav"
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-        >
-          <div className="w-5 flex flex-col gap-[5px]">
-            <span
-              className={`block h-px bg-current transition-transform duration-200 ease-[var(--ease-out)] origin-center ${
-                mobileOpen ? "rotate-45 translate-y-[3px]" : ""
-              }`}
-            />
-            <span
-              className={`block h-px bg-current transition-transform duration-200 ease-[var(--ease-out)] origin-center ${
-                mobileOpen ? "-rotate-45 -translate-y-[3px]" : ""
-              }`}
-            />
-          </div>
+        <button ref={triggerRef} type="button" className="menu-trigger md:hidden" aria-label="Open menu" aria-expanded={mobileOpen} aria-controls="mobile-nav" aria-haspopup="dialog"
+          onClick={() => { dialogRef.current?.showModal(); setMobileOpen(true); }}>
+          <span>Menu</span>
+          <svg className="ml-2 inline-block" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 5h12M2 11h12" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
         </button>
       </Container>
-
-      {/* Mobile Navigation Drawer */}
-      <div
-        id="mobile-nav"
-        className={`md:hidden fixed inset-0 top-[var(--header-height)] bg-[var(--background)] transition-[opacity,transform] duration-200 ease-[var(--ease-out)] ${
-          mobileOpen
-            ? "opacity-100 pointer-events-auto translate-y-0"
-            : "opacity-0 pointer-events-none -translate-y-2"
-        }`}
-        aria-hidden={!mobileOpen}
-      >
-        <Container className="pt-8 flex flex-col gap-6">
-          {navigation.main.map((item) => {
-            const isActive =
-              pathname === item.href || pathname.startsWith(item.href + "/");
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`text-[var(--text-2xl)] font-medium tracking-[-0.025em] ${
-                  isActive ? "opacity-100" : "opacity-50"
-                }`}
-                tabIndex={mobileOpen ? 0 : -1}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <div className="pt-4 border-t border-[var(--border)]">
-            <Link
-              href={navigation.cta.href}
-              className="text-[var(--text-lg)] font-medium"
-              tabIndex={mobileOpen ? 0 : -1}
-            >
-              {navigation.cta.label} →
+      <dialog ref={dialogRef} id="mobile-nav" className="mobile-nav" aria-label="Site navigation"
+        onKeyDown={(event) => {
+          if (event.key !== "Tab") return;
+          const controls = event.currentTarget.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        }}
+        onClose={() => { setMobileOpen(false); triggerRef.current?.focus({ preventScroll: true }); }}>
+        <div className="mobile-nav-top">
+          <span className="wordmark" translate="no">{company.name}</span>
+          <button type="button" className="menu-trigger" onClick={closeMenu} aria-label="Close menu">Close <svg className="ml-2 inline-block" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></button>
+        </div>
+        <nav aria-label="Mobile navigation" className="mobile-nav-links">
+          {navigation.main.map((item, index) => (
+            <Link key={item.href} href={item.href} onClick={closeMenu} aria-current={isActive(item.href) ? "page" : undefined}>
+              <span className="mobile-nav-index" aria-hidden="true">0{index + 1}</span>{item.label}<span className="ml-auto text-[length:var(--text-xl)]" aria-hidden="true">↗</span>
             </Link>
-          </div>
-        </Container>
-      </div>
+          ))}
+          <Link href={navigation.cta.href} onClick={closeMenu} aria-current={pathname === "/contact" ? "page" : undefined}>{navigation.cta.label}<span className="ml-auto" aria-hidden="true">↗</span></Link>
+        </nav>
+        <p className="mobile-nav-note">Independent software studio · Minnesota</p>
+      </dialog>
+      <noscript><nav className="no-js-nav" aria-label="Mobile navigation">{navigation.main.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}<a href="/contact">Contact</a></nav></noscript>
     </header>
   );
 }

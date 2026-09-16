@@ -1,0 +1,46 @@
+{
+  "workspace_path": "/Users/yahiaalhejoj/futuresoftware",
+  "captured_at": "2026-09-16T02:10:19.632Z",
+  "is_react_native": false,
+  "is_native_ios": false,
+  "is_native_android": false,
+  "platform": "web",
+  "framework": {
+    "next": "16.3.5",
+    "react": "19.2.8",
+    "react_dom": "19.2.8",
+    "tailwind": "^4"
+  },
+  "package_manager": "npm",
+  "node": "v22.20.0",
+  "build": "npm run build",
+  "start": "npm run start -- --hostname 127.0.0.1 --port 3000",
+  "dev": "npm run dev",
+  "typecheck": "npx tsc --noEmit",
+  "qa": {
+    "tool_directory": "/tmp/futuresoftware-refine-tools",
+    "screenshots": "node scripts/audit-site.mjs final-local http://127.0.0.1:3000",
+    "interactions": "node scripts/audit-interactions.mjs final http://127.0.0.1:3000",
+    "lighthouse": "node scripts/audit-lighthouse.mjs final http://127.0.0.1:3000 3",
+    "medians": "node scripts/summarize-audits.mjs final",
+    "artifacts": ".audit/refine (gitignored)",
+    "versions": {
+      "agent_browser": "0.27.0",
+      "lighthouse": "13.4.1",
+      "chrome": "152.0.7977.84"
+    },
+    "enhancement": "node scripts/audit-enhancement.mjs final http://127.0.0.1:3000"
+  },
+  "ports": {
+    "production": 3000,
+    "development": null,
+    "metro": null
+  },
+  "argent_available": true,
+  "native_devices_used": [],
+  "initial_state": {
+    "app_http_server_running": false,
+    "chromium_cdp_running": false,
+    "baseline_next": "16.3.1"
+  }
+}

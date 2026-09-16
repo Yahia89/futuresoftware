@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
+import { PageStructuredData } from "@/components/seo/page-structured-data";
 import { Container } from "@/components/ui/container";
-import { Button } from "@/components/ui/button";
-import { CraftProbe } from "@/components/visuals/craft-probe.client";
+import { Button, LinkArrow } from "@/components/ui/button";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Future Software was created after building production software for a real operating business. We believe the best products begin with firsthand understanding.",
-};
+export const metadata = pageMetadata("/about");
 
 const principles = [
   {
@@ -45,32 +41,32 @@ const principles = [
 export default function AboutPage() {
   return (
     <div className="pt-[var(--header-height)]">
+      <PageStructuredData path="/about" />
       {/* Hero */}
       <section className="py-[var(--space-section)]">
         <Container>
-          <div className="max-w-3xl stagger-in">
+          <div className="max-w-3xl">
             <div className="flex items-center gap-2 mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--foreground)]" />
-              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
+              <p className="font-mono text-[length:var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
                 About
               </p>
             </div>
 
-            <h1 className="text-[var(--text-4xl)] font-medium tracking-[-0.03em] leading-[1.08]">
+            <h1 className="text-[length:var(--text-4xl)] font-medium tracking-[-0.03em] leading-[1.08]">
               We started by building software for a business we understood.
             </h1>
-            <p className="mt-6 text-[var(--text-lg)] text-[var(--muted)] leading-[1.55] max-w-xl">
-              Future Software was created after software built for a real
-              operating business proved that the best products begin with
-              firsthand understanding of the problem.
+            <p className="mt-6 text-[length:var(--text-lg)] text-[var(--muted)] leading-[1.55] max-w-xl">
+              Future Software LLC was formed in Minnesota in 2026. We build software products and custom systems, drawing on firsthand experience inside an operating transportation business.
             </p>
-            <p className="mt-4 text-[var(--text-base)] text-[var(--muted)] leading-[1.6] max-w-xl">
+            <p className="mt-4 text-[length:var(--text-base)] text-[var(--muted)] leading-[1.6] max-w-xl">
               We built a complete software platform for Future Transportation
               LLC — a connected system for dispatch, driver workflows, mobile
               operations, and administration. It's used every day. That
               experience taught us how to approach every engagement: understand
               the operation first, then build the software.
             </p>
+            <div className="mt-6"><LinkArrow href="/work/future-transportation">Explore the Future Transportation case study</LinkArrow></div>
           </div>
         </Container>
       </section>
@@ -79,14 +75,20 @@ export default function AboutPage() {
       <section className="pb-[var(--space-section)]">
         <Container>
           <div className="max-w-3xl mb-8">
-            <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-2">
+            <p className="font-mono text-[length:var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-2">
               Engineering & Aesthetics
             </p>
-            <h2 className="text-[var(--text-2xl)] font-medium tracking-[-0.025em]">
+            <h2 className="text-[length:var(--text-2xl)] font-medium tracking-[-0.025em]">
               Obsessive attention to the underlying mechanics.
             </h2>
           </div>
-          <CraftProbe />
+          <dl className="grid grid-cols-1 sm:grid-cols-3 border-y border-[var(--border)] divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)]">
+            {[
+              ["Interfaces", "Clear enough to use under real working conditions."],
+              ["Systems", "Connected around the people and processes they serve."],
+              ["Details", "Considered from the data model to the final interaction."],
+            ].map(([title, description]) => <div className="py-7 sm:px-7 first:pl-0" key={title}><dt className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">{title}</dt><dd className="mt-3 text-[length:var(--text-base)]">{description}</dd></div>)}
+          </dl>
         </Container>
       </section>
 
@@ -95,10 +97,8 @@ export default function AboutPage() {
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <div className="lg:col-span-4">
-              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
-                How we think
-              </p>
-              <p className="text-[var(--text-sm)] text-[var(--muted)] leading-[1.6]">
+              <h2 className="font-mono text-[length:var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">How we think</h2>
+              <p className="text-[length:var(--text-sm)] text-[var(--muted)] leading-[1.6]">
                 Core operating principles guiding every architecture, line of code, and client interaction.
               </p>
             </div>
@@ -106,10 +106,10 @@ export default function AboutPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
                 {principles.map((p) => (
                   <div key={p.title} className="p-4 bg-[var(--background)] rounded-sm border border-[var(--border-subtle)]">
-                    <h3 className="text-[var(--text-base)] font-medium tracking-[-0.01em]">
+                    <h3 className="text-[length:var(--text-base)] font-medium tracking-[-0.01em]">
                       {p.title}
                     </h3>
-                    <p className="mt-2 text-[var(--text-sm)] text-[var(--muted)] leading-[1.6]">
+                    <p className="mt-2 text-[length:var(--text-sm)] text-[var(--muted)] leading-[1.6]">
                       {p.description}
                     </p>
                   </div>
@@ -124,13 +124,13 @@ export default function AboutPage() {
       <section className="py-[var(--space-section)]">
         <Container>
           <div className="max-w-3xl mb-12">
-            <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
+            <p className="font-mono text-[length:var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)] mb-4">
               Team
             </p>
-            <h2 className="text-[var(--text-2xl)] font-medium tracking-[-0.025em] leading-[1.15]">
+            <h2 className="text-[length:var(--text-2xl)] font-medium tracking-[-0.025em] leading-[1.15]">
               Small team, serious work.
             </h2>
-            <p className="mt-4 text-[var(--text-base)] text-[var(--muted)] leading-[1.6]">
+            <p className="mt-4 text-[length:var(--text-base)] text-[var(--muted)] leading-[1.6]">
               We're a focused engineering team based in Minnesota. We work
               directly with clients — no layers of account managers or
               handoffs between departments.
@@ -146,11 +146,11 @@ export default function AboutPage() {
                   <span className="font-mono text-[10px] uppercase text-[var(--muted)]">Core Team</span>
                   <span className="font-mono text-[10px] text-[var(--muted)]">{member.location}</span>
                 </div>
-                <p className="text-[var(--text-lg)] font-medium">
+                <p className="text-[length:var(--text-lg)] font-medium">
                   {member.role}
                 </p>
-                <p className="mt-2 text-[var(--text-xs)] text-[var(--muted)]">
-                  10+ years engineering production platforms across transport, logistics, and data infrastructure.
+                <p className="mt-2 text-[length:var(--text-xs)] text-[var(--muted)]">
+                  Direct involvement in the architecture, implementation, and ongoing development of the software we build.
                 </p>
               </div>
             ))}
@@ -162,10 +162,10 @@ export default function AboutPage() {
       <section className="py-[var(--space-section)] bg-[var(--surface-subtle)] border-t border-[var(--border)]">
         <Container>
           <div className="max-w-2xl">
-            <h2 className="text-[var(--text-3xl)] font-medium tracking-[-0.025em] leading-[1.1]">
+            <h2 className="text-[length:var(--text-3xl)] font-medium tracking-[-0.025em] leading-[1.1]">
               Want to work with us?
             </h2>
-            <p className="mt-4 text-[var(--text-base)] text-[var(--muted)] leading-[1.6]">
+            <p className="mt-4 text-[length:var(--text-base)] text-[var(--muted)] leading-[1.6]">
               We're always interested in challenging software problems.
             </p>
             <div className="mt-8">

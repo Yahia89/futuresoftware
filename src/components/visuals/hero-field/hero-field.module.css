@@ -1,0 +1,69 @@
+.field {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--background, #f5f2eb);
+  isolation: isolate;
+}
+
+.field::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Never resample a Bayer lattice: preserve one print pixel per CSS pixel
+     and crop the material for each panel. Scaling creates low-frequency moire. */
+  background: url('/visuals/printed-signal.webp') center / 720px 800px no-repeat;
+  image-rendering: pixelated;
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent),
+    linear-gradient(to bottom, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  mask-composite: intersect;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.field[data-renderer='webgpu'] .canvas { opacity: 1; }
+.static { pointer-events: none; }
+.static[data-field-mode='proof'] { filter: grayscale(1); }
+
+.control {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--border-strong, #787168);
+  background: var(--background, #f5f2eb);
+  color: var(--foreground, #211f1c);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.control:focus-visible { outline: 2px solid var(--focus, #394da8); outline-offset: 4px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .control:hover { background: var(--surface, #e8e3d9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas { transition-duration: 0ms; }
+}

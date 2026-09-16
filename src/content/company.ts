@@ -1,12 +1,20 @@
-export const company = {
+export const siteConfig = {
   name: "Future Software",
   legalName: "Future Software LLC",
   location: "Minnesota",
+  founded: 2026,
   description:
-    "Future Software designs and engineers web, mobile, and operational software for organizations solving real-world problems.",
+    "Future Software is a Minnesota software studio building custom web, mobile, SaaS, and operational software for organizations solving real-world problems.",
   tagline: "Software for the systems people actually depend on.",
-  url: "https://futuresoftware.dev",
+  canonicalOrigin: "https://www.futuresoftware.ai",
+  alternateHosts: ["futuresoftware.ai", "futuresoftware.vercel.app"],
 } as const;
+
+export const company = siteConfig;
+
+export function canonicalUrl(path = "/") {
+  return new URL(path, siteConfig.canonicalOrigin).toString();
+}
 
 export const navigation = {
   main: [
@@ -21,13 +29,10 @@ export const navigation = {
 export const procurement = {
   uei: null as string | null,
   cage: null as string | null,
-  naics: [
-    "541511 — Custom Computer Programming Services",
-    "541512 — Computer Systems Design Services",
-    "541519 — Other Computer Related Services",
-  ],
-  certifications: ["SAM.gov Registration In Progress"],
-  contractVehicles: ["Direct Prime Delivery", "Subcontracting / Teaming"],
+  // Publish identifiers only after the owner supplies verified public details.
+  naics: [] as string[],
+  certifications: [] as string[],
+  contractVehicles: [] as string[],
 };
 
 export type CaseStudy = {

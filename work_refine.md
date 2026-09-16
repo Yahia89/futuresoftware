@@ -1,1193 +1,2151 @@
-Yes. I would **not redesign what you have**. From the agent’s screenshots/report, the foundation sounds right: editorial typography, sparse grid, restrained palette, asymmetric hero, real routes. The weakness is that the current dither sounds like a **single topographic shader treatment sitting inside an otherwise static site**.
+Yes. I did the web research first, including the new domain, Google’s current guidance, agent-crawler guidance, Next.js metadata behavior, and `vgpu`.
 
-Maxime’s portfolio works because the graphics are not merely decoration: he mixes post-processing, dithering/color quantization, raymarching, and unusual interaction patterns so the site periodically feels _alive_, while the editorial content remains calm. ([Maxime Heckel][1])
+One important finding: **my exact-domain search did not surface `futuresoftware.ai` yet**, which is consistent with a brand-new domain, and my external crawler could not reliably fetch the live DOM. So I’m not going to pretend I performed a pixel-perfect live audit from here. I would make Astra do that directly with the real browser against both localhost and production. This also means getting Search Console, canonicalization, sitemap, redirects, and crawler accessibility correct is a priority.
 
-I’d make this a **second-pass craft prompt** rather than asking the agent to start over.
+A few choices in the prompt below are based on current official guidance. Google explicitly ignores `meta keywords`, so we should build a strong **keyword/content map** rather than keyword-stuffing a hidden tag. ([Google for Developers][1]) Next.js supports file-based favicon, Open Graph/Twitter images, robots, sitemap, and route-level Metadata APIs. ([Next.js][2]) Google recommends Organization structured data with truthful name, legal name, logo, URL, address/contact details when applicable, and even NAICS when applicable. ([Google for Developers][3])
 
-You are performing a **second design-engineering pass** on the existing Future Software website.
+For agent discovery, OpenAI specifically says **OAI-SearchBot must not be blocked** for content to be discoverable and cited in ChatGPT search; Perplexity likewise documents that `PerplexityBot` follows `robots.txt`. ([OpenAI Help Center][4]) I’d also add `/llms.txt`, but treat it correctly: it is a useful, increasingly adopted **proposal**, not a replacement for semantic HTML, sitemap, robots, or normal SEO. ([llms-txt][5])
 
-The website is already implemented and deployed.
+And `vgpu` is a good choice here: it’s a small, composable WebGPU library maintained by Vercel, designed for browsers and coding agents, with examples covering fullscreen shaders, fluid simulation, radiance cascades, WebGPU/Three interop, and adaptive-quality rendering. ([Vgpu][6])
 
-Current deployment:
+One adjustment to your “100% Lighthouse” goal: **tell Astra to target and iterate toward 100/100/100/100, but never fake or game the measurement**. Lighthouse lab scores can vary with environment. More important is also passing real Core Web Vitals: LCP ≤2.5s, INP ≤200ms, CLS ≤0.1 at the 75th percentile. ([web.dev][7])
 
-`https://futuresoftware.vercel.app/`
+Here is the prompt I would give Codex Astra.
 
-DO NOT rebuild the website from scratch.
+```text
+You are acting as the principal design engineer, frontend architect, WebGPU/shader engineer, accessibility engineer, performance engineer, and technical SEO lead for Future Software LLC.
 
-DO NOT replace the existing visual language.
+This is NOT a greenfield project.
 
-DO NOT rewrite all of the copy.
+The existing production site is:
 
-DO NOT restructure the routes.
+futuresoftware.ai
 
-The current foundation is good:
+The project already exists in Next.js 16.3.1 with Turbopack and already contains a strong editorial design system, real multi-page routing, custom shader/dither work, case-study content, and installed design/animation/shader skills.
 
-- restrained editorial layout
-- near-black / off-white palette
-- strong typography
-- asymmetric compositions
-- real multi-page routing
-- Future Transportation case study
-- custom WebGL dither hero
-- subtle technical annotations
-- clean service presentation
+Your task is to perform an obsessive production-quality refinement pass.
 
-Your job now is to add the missing **life, depth, interaction, and graphical authorship**.
+DO NOT blindly rebuild the website.
 
-The result should feel like the same website after another month of obsessive design-engineering refinement.
+DO NOT replace good existing architecture.
 
----
+DO NOT turn this into a generic SaaS template.
 
-# FIRST: INSPECT EVERYTHING
+DO NOT remove the experimental visual identity merely to obtain an artificial Lighthouse score.
 
-Before modifying anything:
+Instead:
 
-1. Inspect the existing implementation.
-2. Run the site locally.
-3. Browse every route with `agent-browser`.
-4. Take screenshots at:
-   - desktop
-   - tablet
-   - mobile
+1. inspect the current codebase and deployed site,
+2. find every real visual, accessibility, SEO, crawler, metadata, performance, and brand-quality weakness,
+3. implement the fixes,
+4. improve the site's visual quality substantially,
+5. create an exceptional signature shader system using the installed vgpu skills where it materially improves the site,
+6. make Future Software look like the kind of company capable of building world-class software,
+7. make the site exceptionally understandable to humans, Google, search engines, and modern web agents,
+8. test everything before considering the work complete.
 
-5. Inspect the existing dither shader source carefully.
-6. Inspect all installed Emil Kowalski skills.
+==================================================
+0. FIRST — READ THE PROJECT AND INSTALLED SKILLS
+==================================================
 
-Use the relevant installed skills, especially:
+Before modifying ANY code:
 
-- `emil-design-eng`
-- `animate`
-- `find-animation-opportunities`
-- `review-animations`
-- `improve-animations`
-- `animation-vocabulary`
+Read:
 
-The final implementation must pass a motion/design review using those principles.
+- AGENTS.md and any repository instructions
+- package.json
+- next.config.*
+- tsconfig.json
+- app/ and/or src/app/
+- global CSS
+- existing design tokens
+- existing shader/WebGL code
+- existing content/config files
+- metadata implementation
+- robots implementation
+- sitemap implementation
+- current favicon/icons
+- current OG/Twitter assets
+- current route architecture
+- current responsive behavior
+- all installed skills relevant to:
+  - design engineering
+  - animation
+  - accessibility
+  - browser testing
+  - SEO
+  - Next.js
+  - performance
+  - WebGPU
+  - vgpu
+  - shaders
 
-Do not merely state that you used the skills.
+The vgpu skills have already been installed.
 
-Actually use them.
+ACTUALLY READ AND USE THEM.
 
----
+Also use the installed Emil Kowalski design/animation skills where applicable:
 
-# THE CENTRAL PROBLEM
+- emil-design-eng
+- animate
+- review-animations
+- improve-animations
+- find-animation-opportunities
+- animation-vocabulary
+- pick-ui-library
 
-The current site feels polished but slightly too static.
+Do not simply say you consulted them.
 
-The existing dither visual is a good start, but it currently reads too much like:
+Use their principles in the implementation.
 
-> topographic contour lines rendered with dithering
+==================================================
+1. AUDIT BEFORE IMPLEMENTATION
+==================================================
 
-I want it to feel more like a **living computational material**.
+Before changing anything, audit BOTH:
 
-The website needs a visual system that feels:
+A. localhost
+B. production at futuresoftware.ai
 
-- alive
-- ambient
-- mathematical
+Use the available browser/agent-browser tooling.
+
+Capture screenshots for:
+
+- 1440×900
+- 1280×800
+- 1024×768
+- 768×1024
+- 430×932
+- 390×844
+- 360×800
+
+Audit every current public route, including at minimum:
+
+/
+ /services
+ /work
+ /work/future-transportation
+ /capabilities
+ /about
+ /contact
+
+Also inspect:
+
+/robots.txt
+/sitemap.xml
+/favicon.ico
+/llms.txt if one already exists
+
+Inspect the rendered HTML <head>, not just source files.
+
+Check:
+
+- title
+- description
+- canonical
+- robots
+- Open Graph
+- Twitter metadata
+- favicon
+- theme-color
+- structured data
+- server-rendered content
+- heading hierarchy
+
+Run a site-wide search for stale years:
+
+2024
+2025
+2026
+
+Do NOT automatically replace every 2026.
+
+Future Software was actually founded in 2026, so factual historical/founding dates should remain 2026.
+
+The issue is stale CURRENT-year UI such as copyright text.
+
+Search for:
+
+- hardcoded copyright years
+- fake "last updated" dates
+- old OG image text
+- old metadata dates
+- stale footer strings
+- stale JSON-LD dates
+
+Create a short internal audit before implementation.
+
+Then fix the issues instead of only reporting them.
+
+==================================================
+2. DESIGN GOAL
+==================================================
+
+Future Software should communicate:
+
+"We build software at an unusually high level of craft."
+
+The website itself should be evidence of that statement.
+
+The design should feel:
+
+- technically exceptional
+- highly authored
+- editorial
+- experimental
+- extremely polished
+- calm
+- intelligent
 - tactile
-- subtle
-- reactive
-- sophisticated
+- modern
+- trustworthy
+- distinctive
 
-Not:
+It should NOT feel like:
 
-- loud
-- gamified
-- cyberpunk
-- neon
-- “AI”
-- screensaver-like
-- overanimated
+- generic Vercel clone
+- AI SaaS template
+- Webflow agency
+- startup landing-page template
+- crypto site
+- neon cyberpunk
+- "glassmorphism everywhere"
+- bento-grid collection
+- component library demo
+- animation showcase
 
-The user should occasionally notice something beautiful happening and think:
+The site should remain highly usable.
 
-> “Wait, how did they do that?”
+Experimental graphics are accents and environments.
 
----
+Content remains primary.
 
-# PRIMARY REFERENCE
+==================================================
+3. FIX CONTRAST AND VISIBILITY FIRST
+==================================================
 
-Study:
+There are currently elements whose contrast/visibility is too weak.
 
-`https://maximeheckel.com/`
+Perform a complete contrast audit.
 
-Do not copy it.
+Do NOT solve this by making everything pure black and white.
 
-Study the _principles_ behind it:
+Instead create a deliberate, accessible tonal system.
 
-- graphics with actual depth
-- post-processing as design language
-- shader experimentation
-- restrained composition around experimental visuals
-- small playful interactions
-- technically interesting moments
-- motion that feels exploratory rather than decorative
-- visual systems that evolve instead of looping obviously
+Use CSS custom properties.
 
-Future Software needs its **own** language.
+Potential semantic token model:
 
-Our signature should become:
+--bg
+--bg-elevated
+--surface
+--surface-strong
 
-# DITHERED COMPUTATIONAL FIELDS
+--text
+--text-secondary
+--text-tertiary
 
----
+--border
+--border-strong
 
-# PART 1 — REBUILD THE DITHER FIELD
+--accent
+--accent-soft
+--accent-deep
 
-Keep the existing WebGL infrastructure if it is sound.
+--focus
 
-Do not throw it away merely to use Three.js.
+--dither-0
+--dither-1
+--dither-2
+--dither-3
+--dither-4
+--dither-accent-a
+--dither-accent-b
 
-A fullscreen WebGL2 fragment shader is perfectly appropriate.
+Audit EVERY use of:
 
-The new shader should have significantly more visual depth.
+opacity
+text-white/*
+text-black/*
+gray
+muted
+border opacity
 
----
+Do not use opacity as a substitute for designing an actual accessible color.
 
-# VISUAL CONCEPT
+Primary paragraph copy should be effortless to read.
 
-The field should feel like several invisible systems interacting.
+Small metadata must remain visible.
 
-Think:
+Buttons must have clear states.
 
-- fluid pressure maps
-- magnetic fields
-- topographic surfaces
-- interference
-- wave propagation
-- signal processing
-- computational matter
+Links must be distinguishable.
 
-NOT literal representations of those things.
+Focus states must be obvious.
 
-The image should sit somewhere between:
+Ensure WCAG contrast requirements at minimum:
 
-**fluid simulation × topography × print dithering × generative art**
+- normal text ≥ 4.5:1
+- large text ≥ 3:1
+- essential UI boundaries/states ≥ 3:1
 
----
+Aim substantially higher for main body content.
 
-# UNDERLYING FIELD
+Do not place critical text directly over moving shaders.
 
-The current pattern should evolve from simple contours into a layered scalar field.
+If text overlays graphics, create a stable backing surface or sufficient local contrast.
 
-Build the source luminance from several interacting functions.
+==================================================
+4. ADD COLOR — BUT MAKE IT A SCARCE MATERIAL
+==================================================
 
-For example:
+Do NOT "make the website colorful."
 
-- low-frequency domain-warped noise
-- two directional wave systems
-- radial deformation
-- slow rotational distortion
-- local pointer deformation
-- very low-frequency breathing
+Introduce color as a scarce design material.
+
+The existing monochrome/print/dither aesthetic should remain foundational.
+
+Explore a palette approximately in this family:
+
+- warm paper/off-white
+- deep near-black ink
+- vermilion/rust
+- restrained ultramarine
 
 Conceptually:
 
-```text
-base field
-    ↓
-domain warp
-    ↓
-interference
-    ↓
-pointer distortion
-    ↓
-contrast shaping
-    ↓
-palette quantization
-    ↓
-ordered dithering
-```
+paper
+ink
+deep rust
+vermilion
+soft vermilion
 
-The final shader should not visually expose those stages.
+with a small amount of ultramarine used as a counter-color.
 
-It should feel cohesive.
+Do not blindly use these exact values.
 
----
+Build the palette in OKLCH or another perceptually sensible color system and test actual contrast.
 
-# DOMAIN WARPING
+Color should appear primarily in:
 
-Introduce restrained domain warping.
+- shader quantization
+- selected micro-details
+- active navigation
+- small project metadata
+- intentional divider/registration marks
+- occasional interactive states
 
-For example:
+Do NOT turn every primary button orange.
 
-```glsl
-vec2 p = uv;
+Do NOT use rainbow gradients.
 
-vec2 warp = vec2(
-  fieldA(p + time * 0.03),
-  fieldB(p - time * 0.025)
-);
+Do NOT use gradient text.
 
-p += warp * 0.08;
-```
+Do NOT use generic blue-purple SaaS backgrounds.
 
-Use whatever mathematical field implementation is appropriate.
+At a glance, the site may still appear largely monochromatic.
 
-Do not blindly copy this pseudocode.
+Color should reveal itself through use and interaction.
 
-The important point:
+==================================================
+5. SHADER / VGPU SIGNATURE SYSTEM
+==================================================
 
-The pattern should no longer look like one function being animated.
+This is one of the highest-priority visual upgrades.
 
-Different regions should move at subtly different rates.
+vgpu is installed and its skills are available.
 
----
+Read the vgpu skill and inspect current vgpu documentation/examples before implementation.
 
-# MULTI-SCALE STRUCTURE
+Do not migrate existing working shader code merely because vgpu exists.
 
-Use at least three spatial scales:
+FIRST benchmark and understand the current implementation.
 
-### Macro
+Then decide whether:
 
-Large forms that take several seconds to noticeably shift.
+A. migrate the signature shader to vgpu,
+B. build a new vgpu shader while preserving the current implementation as fallback,
+or
+C. retain current shader architecture if it is measurably superior.
 
-These provide composition.
+However, I WANT a serious vgpu-based exploration.
 
-### Meso
+The desired visual identity is:
 
-Mid-sized ridges/interference bands that make the visual feel alive.
+DITHERED COMPUTATIONAL MATERIAL
 
-### Micro
+not:
 
-The actual dither matrix and quantized surface detail.
-
-Movement should happen primarily in the underlying field.
-
-The dithering pattern itself should remain spatially stable enough that it does not shimmer.
-
----
-
-# IMPORTANT — NO DITHER FLICKER
-
-Do NOT animate the Bayer threshold every frame.
-
-Do NOT add random temporal noise directly to individual pixels.
-
-That creates:
-
-- shimmering
-- crawling
-- eye fatigue
-- video compression artifacts
-
-Anchor ordered dithering to screen/pixel coordinates.
-
-Animate the **continuous field underneath the quantization**, not the dither matrix.
-
----
-
-# BAYER DITHERING
-
-Use actual ordered dithering.
-
-Prefer:
-
-- Bayer 8×8
-
-or compare:
-
-- Bayer 4×4
-- Bayer 8×8
-
-and keep whichever produces the most refined result at actual page size.
-
-The pattern should be visible enough to create character but not so coarse that the effect resembles a retro video game.
-
----
-
-# COLOR QUANTIZATION
-
-Use a limited palette.
-
-Approximately:
-
-**4–6 tonal levels.**
-
-Do not use a smooth RGB gradient after dithering.
-
-Quantize first and deliberately map tones into the site palette.
-
-Create configurable uniforms or constants such as:
-
-```ts
-DITHER_PALETTE = [
-  ...,
-]
-```
-
-The palette must derive from the website tokens.
-
-When branding changes later, the shader should be easy to recolor.
-
----
-
-# THE DITHER SHOULD HAVE DEPTH
-
-Right now it must stop feeling flat.
-
-Introduce extremely restrained lighting-like shaping without turning it into 3D chrome.
-
-Possible approaches:
-
-- gradient magnitude
-- approximate surface normals from neighboring field samples
-- directional shading
-- ridge enhancement
-- fwidth-based edge treatment
-
-For example, derive a pseudo-normal from the scalar field.
-
-Do NOT add:
-
-- metallic specular highlights
-- bloom
-- glass
-- chrome
-- glossy spheres
-
-Think more:
-
-**embossed print / relief map**
-
-than:
-
-**3D object**
-
----
-
-# CONTOURS
-
-Keep hints of the current topographic language, but make them one layer of the composition rather than the entire shader.
-
-Some regions can form contours.
-
-Others should dissolve into broader fields.
-
-The pattern should occasionally appear almost geographical and then become abstract again.
-
----
-
-# POINTER INTERACTION
-
-This is where the field should come alive.
-
-The current pointer interaction, if any, should become more physical.
-
-Do NOT simply set:
-
-```text
-shaderPointer = mousePosition
-```
-
-Smooth it.
-
-Use spring-like interpolation or exponential damping.
-
-The pointer should feel like a **mass moving through a field**.
-
-Conceptually maintain:
-
-```ts
-pointerTarget;
-pointerCurrent;
-pointerVelocity;
-```
-
-The field follows `pointerCurrent`, not the raw event.
-
----
-
-# POINTER EFFECT
-
-When the pointer approaches the visual:
-
-The field should gently:
-
-- bend
-- compress
-- part
-- produce a subtle wake
-- change local phase
-
-Imagine dragging a finger near iron filings under paper.
-
-Do not create a glowing cursor halo.
-
-Do not place a circle around the cursor.
-
-Do not create obvious ripple rings.
-
-The influence should emerge from the field itself.
-
----
-
-# POINTER VELOCITY
-
-Use pointer velocity lightly.
-
-Slow movement:
-
-> gentle attraction / bending
-
-Fast movement:
-
-> slightly stronger directional wake
-
-Then it dissipates.
-
-This will make the graphic feel physical rather than merely cursor-tracked.
-
-Cap all values.
-
-No violent deformation.
-
----
-
-# IDLE BEHAVIOR
-
-The visual must remain beautiful without interaction.
-
-Implement slow autonomous evolution.
-
-Use multiple frequencies so there is no obvious loop.
-
-For example:
-
-- one field evolving over ~11 seconds
-- another ~17 seconds
-- another ~29 seconds
-
-Do not literally reset or loop them at those times.
-
-Use irrational/incommensurate speeds.
-
-The eye should never detect:
-
-> “Oh, the animation restarted.”
-
----
-
-# BREATHING
-
-Add extremely subtle macro breathing.
-
-Perhaps approximately:
-
-```text
-±1–2% field deformation
-```
-
-over many seconds.
-
-NOT element scaling.
-
-The graphic itself should breathe internally.
-
----
-
-# HERO COMPOSITION
-
-Do not trap the dither inside a generic rectangular picture.
-
-Explore improving the existing hero composition while keeping its basic layout.
-
-Possible techniques:
-
-- shader gently bleeds beyond its visual frame
-- irregular crop controlled by CSS mask
-- dither continues into neighboring grid area at extremely low opacity
-- edge of canvas dissolves into ordered pixels
-- coordinate annotations align with the field
-
-Do not make it messy.
-
-The typography still owns the hierarchy.
-
----
-
-# DITHER EDGE DISSOLVE
-
-I want to explore one distinctive effect:
-
-Instead of the shader ending at a perfectly rectangular boundary, allow some edges to dissolve into sparse dithered pixels.
-
-Very subtle.
+"cool WebGL background."
 
 Think:
 
-```text
-solid field
-████████████
-██████████▓▒
-████████▓▒░
-██████▓▒░
-```
+- computational fields
+- topographic deformation
+- signal propagation
+- ordered dithering
+- constrained palette
+- interference
+- mathematical structures
+- fluid pressure
+- signed-distance geometry
+- evolving systems
 
-Not literally this pattern.
+Do NOT make literal scientific diagrams.
 
-The visual should appear to transition between:
+Do NOT make a 3D object for the sake of 3D.
 
-**continuous image → halftone → page**
+==================================================
+6. HERO SHADER DIRECTION
+==================================================
 
-This could become part of the brand identity.
+Build an extraordinary but restrained hero shader.
 
-Implement with shader alpha/mask or CSS masking if performant.
+Potential rendering pipeline:
 
----
+continuous scalar/vector field
+    ↓
+domain warp
+    ↓
+multi-frequency interaction
+    ↓
+pointer influence
+    ↓
+surface derivative / relief shaping
+    ↓
+palette mapping
+    ↓
+quantization
+    ↓
+ordered Bayer dithering
+    ↓
+edge dissolve / final composite
 
-# PART 2 — MAKE THE WEBSITE FEEL ALIVE
+Use WGSL modules.
 
-Do NOT respond by adding scroll-fade animations everywhere.
+Keep shader architecture clean and modular.
 
-Find **specific opportunities**.
+Potential files:
 
-I want approximately **5–8 crafted interaction moments across the entire site**, not 40.
+components/visuals/hero-field/
+  index.tsx
+  renderer.ts
+  pipeline.ts
+  quality.ts
+  pointer.ts
+  field.wgsl
+  relief.wgsl
+  dither.wgsl
+  composite.wgsl
 
----
+Exact architecture should follow the installed vgpu skill.
 
-# 1. HEADER
+==================================================
+7. DITHERING
+==================================================
 
-Keep navigation restrained.
+Use actual ordered dithering.
 
-Improve it with:
+Prefer testing Bayer 4×4 vs 8×8.
 
-- precise active state
-- tiny text/indicator transition
-- tactile CTA press
-- very subtle header state shift after leaving the hero
+Choose whichever looks best at actual display size.
 
-Potential behavior:
+Do not animate the Bayer threshold.
 
-At top:
+Do not introduce per-frame random pixel noise.
 
-> almost transparent / integrated with page
+Do not produce shimmering.
 
-After scrolling:
+Anchor the dither pattern in stable pixel/screen coordinates.
 
-> slightly more defined surface or border
+Animate the continuous signal UNDER the quantizer.
 
-Do not make a floating glass pill.
+The final effect should feel like:
 
-Do not use backdrop blur aggressively.
+fluid mathematics printed through a digital halftone process.
 
----
+Use approximately 4–6 quantized tonal/color levels.
 
-# 2. HERO COPY
+Do not output a smooth rainbow shader.
 
-Keep initial entrance restrained.
+==================================================
+8. DEPTH WITHOUT GLOW
+==================================================
 
-No word explosion.
+Give the shader depth through:
 
-No letter-by-letter animation.
+- gradient magnitude
+- pseudo normals
+- ridge weighting
+- fwidth/derivative-based shaping
+- local contrast
+- subtle directional response
 
-Possible sequence:
+Do NOT rely on:
 
-- eyebrow
-- headline
-- body
-- CTA
-
-Use a small stagger.
-
-The dither visual should already be running while text enters.
-
-Nothing should delay usability.
-
----
-
-# 3. BUTTONS
-
-Polish all primary actions.
-
-On hover:
-
-- arrow shifts approximately 3–5px
-- text remains stable
-- border/surface response is subtle
-
-On press:
-
-- `scale(0.97)` or equivalent
-
-Do not make the entire button slide around.
-
-Use the animation skill's recommended duration/easing.
-
----
-
-# 4. WORK / CASE STUDY CARDS
-
-This is a good place for one strong interaction.
-
-When hovering a case study:
-
-Instead of simply scaling the card,
-
-have the media treatment briefly transition:
-
-```text
-dithered / quantized
-        →
-slightly more resolved
-```
-
-or the inverse.
-
-A shader-based transition is welcome if inexpensive.
-
-Otherwise use a CSS mask/post-processing overlay.
-
-The card itself should move almost not at all.
-
-Possible:
-
-- media translates 4–8px
-- metadata adjusts
-- arrow responds
-
-No `scale(1.05)` cards.
-
----
-
-# 5. SERVICES
-
-The current numbered editorial service grid should remain.
-
-Add subtle relational behavior.
-
-Example:
-
-When hovering/focusing a service row:
-
-- its number becomes more prominent
-- divider subtly changes
-- associated descriptor shifts by a few pixels
-- optional tiny dither fragment evolves nearby
-
-Do not turn each row into a card.
-
----
-
-# 6. APPROACH SECTION
-
-This section can have one of the most elegant effects.
-
-If the steps currently read something like:
-
-1. Understand
-2. Design
-3. Build
-4. Stay
-
-allow the visual system to progressively evolve as the user reaches each step.
-
-Not an obvious timeline animation.
-
-For example, a thin generative field or line:
-
-```text
-understand → sparse
-design → structure emerges
-build → dense
-stay → stable
-```
-
-The transitions should be driven via IntersectionObserver.
-
-Do not bind expensive shader updates directly to every scroll event.
-
----
-
-# 7. PRODUCTION PROOF
-
-This section should have its own environmental shift.
-
-It already uses a darker treatment.
-
-Make the transition into it feel intentional.
-
-Possibilities:
-
-- dither palette inverses
-- underlying shader changes phase
-- small edge field propagates into the dark surface
-- typography enters with a masked reveal
-
-No giant wipe transition.
-
-No full-screen animation.
-
----
-
-# 8. FOOTER
-
-The footer is an excellent place for delight because the user sees it rarely.
-
-Bring the dither language back.
-
-Create a quieter secondary field.
-
-Not a duplicate of the hero.
-
-Possible state:
-
-- low contrast
-- slower
-- almost static
-- reacts only when pointer enters footer
-
-This creates closure:
-
-> the visual language returns at the end.
-
----
-
-# ROUTE-SPECIFIC LIFE
-
-Do not make every route visually identical.
-
-Keep the same design system but allow small differences.
-
-## `/services`
-
-Introduce tiny procedural diagrams / abstract system fragments.
-
-No illustrations.
-
-No icons in circles.
-
----
-
-## `/work`
-
-Make work previews visually richer.
-
-Use the dither language to frame media.
-
----
-
-## `/work/future-transportation`
-
-This is where more narrative motion is justified.
-
-Create one restrained system-flow diagram showing relationships between:
-
-- operations
-- dispatch
-- driver mobile
-- backend
-
-Keep it high-level.
-
-No confidential infrastructure.
-
-Lines can softly resolve as the section enters.
-
----
-
-## `/capabilities`
-
-Keep this route more restrained because procurement users may visit it.
-
-Motion should be extremely subtle.
-
-Professional first.
-
----
-
-## `/about`
-
-Allow one playful graphical detail reflecting experimentation/craft.
-
----
-
-## `/contact`
-
-Do not place a giant shader behind the form.
-
-Keep the form calm.
-
-A tiny reactive dither element near the heading or success state is enough.
-
----
-
-# MICRO-TEXTURE
-
-The page currently appears clean.
-
-Add a very small amount of material texture.
-
-Not generic film grain.
-
-Explore:
-
-- sparse ordered pixel texture
-- 1px print-like artifacts
-- dithered hairlines
-- tiny registration marks
-- subtle technical coordinates
-
-Use them very sparingly.
-
-The page should still feel luxurious and clean.
-
----
-
-# SCROLL
-
-Native scrolling only.
-
-NO Lenis.
-
-NO locomotive scroll.
-
-NO scroll hijacking.
-
-NO fake momentum.
-
-NO pinning every section.
-
-Use:
-
-- IntersectionObserver
-- CSS
-- animation timelines where appropriate
-
-Native scrolling should remain untouched.
-
----
-
-# DO NOT TURN THIS INTO AN ANIMATION SHOWCASE
-
-Keep large blocks of the site completely still.
-
-Stillness creates contrast.
-
-A beautiful animated field feels more special when surrounded by calm typography.
-
-The site should alternate between:
-
-```text
-quiet
-↓
-small surprise
-↓
-quiet
-↓
-visual moment
-↓
-quiet
-```
-
-Not:
-
-```text
-animate
-animate
-animate
-animate
-animate
-```
-
----
-
-# MOTION SPECIFICATION
-
-Follow the installed Emil Kowalski animation principles.
-
-UI interactions:
-
-approximately **120–220ms**
-
-Marketing/explanatory motion:
-
-can be longer when justified.
-
-Use:
-
-```css
---ease-out: cubic-bezier(0.23, 1, 0.32, 1);
---ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-```
-
-if those tokens or equivalent already exist.
-
-Do not create competing tokens if they already exist.
-
-Never use `transition: all`.
-
-Never use `ease-in` for UI entrance behavior.
-
----
-
-# SHADER PERFORMANCE
-
-The improved visual must remain extremely performant.
-
-Requirements:
-
-- cap DPR
-- adjust canvas resolution for small/mobile devices
-- suspend animation when tab hidden
-- suspend or throttle when canvas is offscreen
-- no React render per frame
-- no React render per pointer movement
-- cache uniform locations
-- avoid allocations inside `requestAnimationFrame`
-- clean up RAF
-- clean up observers
-- clean up listeners
-- handle context loss where reasonable
-
-Profile it.
-
-Do not assume performance.
-
----
-
-# MOBILE
-
-Do not simply run the desktop shader at lower resolution.
-
-Adapt the interaction.
-
-On touch:
-
-- no pointer-following simulation while normal scrolling
-- optionally respond briefly to deliberate tap
-- stronger idle composition
-- simpler field
-- lower frequency detail where appropriate
-
-Canvas must use:
-
-```css
-pointer-events: none;
-```
-
-unless intentional interaction requires otherwise.
-
-Never interfere with scrolling.
-
----
-
-# REDUCED MOTION
-
-Create a truly designed reduced-motion experience.
-
-For `prefers-reduced-motion`:
-
-- freeze macro movement
-- remove pointer physics
-- retain a static high-quality dither field
-- allow tiny opacity/color transitions
-- remove parallax
-- preserve visual identity
-
-Do not simply hide all graphical elements.
-
----
-
-# OPTIONAL — SHADER PRESETS
-
-Architect the shader so it can support several restrained states.
-
-Example:
-
-```ts
-type DitherMode = "hero" | "work" | "proof" | "footer";
-```
-
-Do not create four separate shaders if one well-designed system can accept different parameters.
-
-Possible configurable inputs:
-
-- warpStrength
-- scale
-- contourStrength
-- quantizationLevels
-- fieldSpeed
-- pointerStrength
-- palette
-- contrast
-- edgeDissolve
-- density
-
-This allows the visual identity to recur without looking copy-pasted.
-
----
-
-# DEBUG PANEL
-
-During development only, create a lightweight shader tuning panel or debug object if useful.
-
-Tune:
-
-- warp
-- speed
-- contrast
-- quantization
-- dither strength
-- pointer force
-- contour amount
-
-Do not ship the panel to production.
-
-The purpose is to **art-direct**, not merely code.
-
-Spend time tuning.
-
-The first numbers that compile are not necessarily the final design.
-
----
-
-# IMPORTANT VISUAL TEST
-
-Observe the hero for at least **30 seconds without moving the cursor**.
-
-Ask:
-
-Does it remain interesting?
-
-Then interact with it.
-
-Ask:
-
-Does movement reveal another layer rather than completely changing the artwork?
-
-That is the target.
-
----
-
-# DITHER QUALITY TEST
-
-Take screenshots at:
-
-- 1× DPR
-- 2× DPR
-- mobile
-
-Inspect whether:
-
-- pattern is crisp
-- pattern does not alias badly
-- quantization remains visible
-- gradients do not collapse
-- field is not muddy
-- contour lines are not overpowering
-- page compression does not destroy it
-
-Tune accordingly.
-
----
-
-# IMPORTANT BRAND RULE
-
-Do not add the word “AI” anywhere as part of this visual upgrade.
-
-The shader is generative graphics.
-
-It does not imply that Future Software products are AI-powered.
-
-Our existing transportation dispatch platform is not an AI product.
-
----
-
-# KEEP THESE ANTI-PATTERNS OUT
-
-Do not introduce:
-
-- neon
 - bloom
-- glow
-- glowing mouse halo
-- rainbow shader
-- blob gradients
-- aurora background
-- liquid chrome
-- glass bubbles
-- fake 3D devices
-- particle swarm
-- stars
-- matrix code
-- cursor replacement
+- neon
+- giant blur
+- glowing cursor circles
+- glossy chrome
+- fake glass spheres
+- metallic blobs
+
+The material should feel closer to:
+
+print relief
+topographic ink
+computational paper
+embossed signal
+
+than to:
+
+sci-fi interface.
+
+==================================================
+9. POINTER / INTERACTION PHYSICS
+==================================================
+
+Pointer response should feel physical.
+
+Never map raw cursor coordinates directly to shader uniforms.
+
+Maintain:
+
+pointerTarget
+pointerCurrent
+pointerVelocity
+
+Smooth through an appropriate spring/damping model.
+
+Slow pointer motion:
+
+- lightly bends the field
+
+Fast pointer motion:
+
+- introduces a small directional wake
+
+Then it dissipates.
+
+Do not draw an explicit cursor ring.
+
+Do not draw obvious ripple circles.
+
+The field itself should respond.
+
+On touch devices:
+
+- do not interfere with scrolling
+- do not track touch continuously during scroll
+- use idle composition as the primary experience
+- optional tap reaction is acceptable
+
+==================================================
+10. IDLE SHADER BEHAVIOR
+==================================================
+
+The shader must remain beautiful if the visitor never moves the pointer.
+
+Use several incommensurate low-frequency time functions so no obvious loop is visible.
+
+Avoid repetitive:
+
+left → right → reset
+
+behavior.
+
+The field should evolve slowly and continuously.
+
+Observe it for at least 30–60 seconds during development.
+
+If the loop becomes obvious, fix it.
+
+==================================================
+11. VGPU PERFORMANCE / ADAPTIVE QUALITY
+==================================================
+
+Study the installed vgpu adaptive-quality guidance/examples.
+
+Build adaptive rendering.
+
+Possible quality tiers:
+
+HIGH
+- full field
+- higher sample count
+- full relief
+- DPR capped around 1.5
+
+MEDIUM
+- reduced field complexity
+- DPR around 1.0
+- lower secondary detail
+
+LOW
+- simplified field
+- reduced effects
+- DPR around 0.75 or lower
+
+STATIC
+- non-animated fallback
+
+Signals may include:
+
+- navigator.gpu availability
+- device characteristics
+- measured FPS
+- battery status when available
+- prefers-reduced-motion
+- viewport size
+
+Do not obsessively toggle quality every frame.
+
+Select a sensible tier and only downgrade when justified.
+
+==================================================
+12. SHADER MUST NOT HURT LCP
+==================================================
+
+The hero shader is progressive enhancement.
+
+The page must render its important content WITHOUT waiting for WebGPU.
+
+Server render:
+
+- hero heading
+- hero description
+- CTA
+- navigation
+- layout
+- initial background/fallback
+
+Reserve the shader's dimensions before it loads.
+
+No layout shift.
+
+Dynamically split the shader code.
+
+Do not include vgpu/WGSL code in every route's initial client bundle.
+
+Initialize it after critical content is available.
+
+Where sensible:
+
+- lazy dynamic import
+- initialize when canvas becomes visible
+- defer heavy setup until after critical rendering / browser idle time
+
+Do NOT artificially delay it for several seconds.
+
+The visual should appear quickly, but it must not compete with LCP.
+
+==================================================
+13. WEBGPU FALLBACK
+==================================================
+
+Feature detect WebGPU.
+
+If navigator.gpu is unavailable or adapter/device creation fails:
+
+- gracefully use the existing WebGL implementation if viable,
+or
+- render an elegant static/CSS fallback.
+
+Never show:
+
+- blank rectangle
+- broken canvas
+- loading spinner
+- console exception
+
+The fallback must still look deliberately designed.
+
+==================================================
+14. STOP GPU WORK WHEN IT IS NOT NEEDED
+==================================================
+
+Suspend or throttle rendering when:
+
+- document.visibilityState !== "visible"
+- canvas is offscreen
+- user prefers reduced motion
+
+Use IntersectionObserver.
+
+Clean up:
+
+- animation frame loops
+- device resources
+- observers
+- resize observers
+- event listeners
+- render resources
+
+No memory leaks.
+
+==================================================
+15. REDUCED MOTION
+==================================================
+
+prefers-reduced-motion is mandatory.
+
+Reduced motion should NOT mean:
+
+"remove all design."
+
+Instead:
+
+- freeze macro shader motion
+- remove pointer physics
+- display a high-quality static dither state
+- keep useful opacity/color state transitions
+- remove parallax/large positional movement
+
+The site must remain extraordinary with reduced motion enabled.
+
+==================================================
+16. DO NOT ANIMATE EVERYTHING
+==================================================
+
+Use the Emil Kowalski motion guidance.
+
+Keep long-form content static.
+
+Keep reading calm.
+
+Use approximately 5–8 meaningful interaction moments across the whole website.
+
+Examples:
+
+- hero shader
+- navigation state
+- button micro-feedback
+- work media treatment
+- service-row relationship
+- one case-study diagram
+- final footer visual
+
+Do not make every section fade upward.
+
+Do not animate every heading.
+
+Do not split every sentence into words.
+
+Do not animate body copy while it is being read.
+
+==================================================
+17. ROUTE ARCHITECTURE
+==================================================
+
+Keep actual Next.js routes.
+
+Do NOT collapse the website into anchor navigation.
+
+Current core routes should remain:
+
+/
+ /services
+ /work
+ /work/future-transportation
+ /capabilities
+ /about
+ /contact
+
+If additional routes are created for SEO, they must contain genuinely useful, unique content.
+
+DO NOT generate thin keyword landing pages.
+
+Potential future service routes may only be created if enough real content exists, such as:
+
+/services/custom-software-development
+/services/mobile-app-development
+/services/web-application-development
+/services/software-modernization
+
+Do not create these solely to repeat keywords.
+
+==================================================
+18. TECHNICAL SEO FOUNDATION
+==================================================
+
+Create a single authoritative site configuration.
+
+Example concept:
+
+siteConfig = {
+  name: "Future Software",
+  legalName: "Future Software LLC",
+  canonicalOrigin: "https://www.futuresoftware.ai",
+  description: "...",
+  founded: 2026,
+  ...
+}
+
+Do NOT duplicate domain strings throughout the application.
+
+Canonical production host is:
+
+www.futuresoftware.ai
+
+Use this consistently in:
+
+- metadataBase
+- canonical URLs
+- Open Graph URLs
+- JSON-LD
+- sitemap
+- robots sitemap declaration
+- social card URLs
+
+==================================================
+19. DOMAIN CANONICALIZATION
+==================================================
+
+Audit all accessible host variants:
+
+futuresoftware.ai
+www.futuresoftware.ai
+futuresoftware.vercel.app
+http variants
+
+Choose:
+
+https://www.futuresoftware.ai
+
+as canonical unless existing production configuration has a strong reason otherwise.
+
+Ensure alternate hosts permanently redirect to canonical where under our control.
+
+Preserve the path:
+
+/work -> canonical /work
+
+Do not redirect everything to the homepage.
+
+Avoid redirect chains.
+
+Every indexable page should have a self-referencing canonical URL.
+
+Test all redirects.
+
+==================================================
+20. OLD VERCEL DOMAIN
+==================================================
+
+Check whether futuresoftware.vercel.app remains publicly accessible.
+
+If it serves duplicate content:
+
+prefer a permanent host-level redirect through Vercel configuration.
+
+If that cannot be done safely, ensure every page on that host points canonically to futuresoftware.ai and evaluate middleware/host redirect only if necessary.
+
+Do not leave identical crawlable content across two domains without clear canonical signals.
+
+==================================================
+21. NEXT.JS METADATA API
+==================================================
+
+Use the Next.js App Router Metadata API correctly.
+
+Do not manually scatter <head> tags throughout components.
+
+Implement:
+
+- metadataBase
+- title template
+- default description
+- Open Graph
+- Twitter card
+- icons
+- alternates.canonical
+- robots
+- verification where appropriate
+
+Use route-specific metadata for every major route.
+
+==================================================
+22. PAGE TITLES
+==================================================
+
+Write human, useful, query-relevant page titles.
+
+Suggested intent — improve wording if appropriate:
+
+HOME
+Future Software | Custom Software, Web & Mobile Development
+
+SERVICES
+Software Development Services | Future Software
+
+WORK
+Software Projects & Case Studies | Future Software
+
+FUTURE TRANSPORTATION CASE STUDY
+NEMT Transportation Software Case Study | Future Software
+
+CAPABILITIES
+Software Engineering Capabilities | Future Software
+
+ABOUT
+About Future Software | Minnesota Software Studio
+
+CONTACT
+Start a Software Project | Future Software
+
+Do not stuff titles.
+
+Keep them natural.
+
+==================================================
+23. META DESCRIPTIONS
+==================================================
+
+Every major route needs a unique description.
+
+Descriptions should read like good copy, not keyword lists.
+
+Example homepage direction:
+
+"Future Software is a Minnesota software studio designing and building custom web, mobile, SaaS, and operational software for organizations solving real-world problems."
+
+Improve if needed.
+
+Keep each page unique.
+
+==================================================
+24. KEYWORD STRATEGY — IMPORTANT
+==================================================
+
+Google does NOT use meta keywords for ranking.
+
+Do not spend effort trying to manipulate <meta name="keywords">.
+
+If the existing site has one, it may remain harmless, but DO NOT treat it as SEO work.
+
+Instead create an internal keyword/intent map and naturally use these concepts in:
+
+- title
+- H1
+- H2
+- visible body copy
+- link text
+- image alt text where relevant
+- case studies
+- metadata descriptions
+
+Potential legitimate topics:
+
+Company:
+- custom software development
+- software development company
+- software engineering studio
+- Minnesota software development
+- software consulting Minnesota
+- product engineering
+
+Web:
+- web application development
+- custom web applications
+- Next.js development
+- operational dashboards
+- internal business software
+
+Mobile:
+- mobile app development
+- iOS app development
+- Android app development
+- React Native development
+- cross-platform mobile development
+
+Systems:
+- API development
+- systems integration
+- backend development
+- cloud architecture
+- software modernization
+- workflow automation
+
+Transportation case study:
+- NEMT software
+- transportation operations software
+- dispatch software
+- trip management software
+- driver mobile app
+- transportation scheduling software
+
+Use only terms that accurately describe the work.
+
+DO NOT pretend Future Software is an AI company.
+
+DO NOT claim the dispatch product contains AI.
+
+==================================================
+25. CONTENT SEO
+==================================================
+
+Google and agents need enough actual text to understand what we do.
+
+Do not hide critical business meaning in artwork.
+
+Ensure each page has:
+
+- one clear H1
+- meaningful H2 hierarchy
+- substantive visible copy
+- descriptive internal links
+
+Do not make pages unnecessarily long.
+
+Quality > word count.
+
+Homepage should answer quickly:
+
+- who Future Software is
+- what we build
+- who we serve
+- what makes us different
+- proof that we have shipped production software
+- how to contact us
+
+==================================================
+26. INTERNAL LINKING
+==================================================
+
+Create intentional contextual internal links.
+
+Examples:
+
+Homepage Product Engineering → /services
+
+Production proof → /work/future-transportation
+
+Transportation capability reference → case study
+
+Capabilities → relevant Services section
+
+Case study → Contact
+
+About → Work / Contact
+
+Avoid generic:
+
+"click here"
+
+Use meaningful anchor text.
+
+==================================================
+27. ORGANIZATION STRUCTURED DATA
+==================================================
+
+Add truthful JSON-LD for Future Software LLC.
+
+Use Organization unless a public physical client-facing office has been confirmed and a more appropriate LocalBusiness subtype is truly appropriate.
+
+Potential properties ONLY IF TRUE:
+
+@context
+@type
+@id
+name
+legalName
+alternateName
+url
+logo
+description
+foundingDate: "2026"
+email
+telephone
+address
+areaServed
+sameAs
+naics
+
+DO NOT fabricate:
+
+- address
+- phone number
+- NAICS
+- employee count
+- reviews
+- ratings
+- awards
+- founders' credentials
+- UEI
+- CAGE
+- government certifications
+- social profiles
+
+If information is unknown, omit it.
+
+Do not create fake AggregateRating structured data.
+
+==================================================
+28. WEBSITE + BREADCRUMB STRUCTURED DATA
+==================================================
+
+Add appropriate WebSite structured data to the homepage.
+
+Use the preferred site name consistently:
+
+Future Software
+
+Legal name:
+
+Future Software LLC
+
+Add BreadcrumbList structured data where appropriate on deeper pages, especially:
+
+Services
+Work
+Future Transportation case study
+Capabilities
+About
+
+Breadcrumbs should represent user hierarchy, not merely echo URL text.
+
+==================================================
+29. CASE STUDY STRUCTURED DATA
+==================================================
+
+Do NOT force Article schema unless the case study genuinely satisfies it and truthful publication/modified dates are available.
+
+Do not invent publication dates.
+
+If Article/CreativeWork schema is used, ensure every property is truthful.
+
+The case study should visibly make clear:
+
+Future Transportation is a real operating transportation business and the software is being used in production.
+
+Do not fabricate performance statistics.
+
+==================================================
+30. SEMANTIC HTML
+==================================================
+
+Google and agents must understand the content without running WebGPU.
+
+Use:
+
+<header>
+<nav>
+<main>
+<section>
+<article>
+<aside> only when semantically correct
+<footer>
+<address> only for actual contact information
+
+Use proper:
+
+h1
+h2
+h3
+p
+ul/ol
+dl/dt/dd
+
+The capabilities page in particular should use semantic description structures for machine-readable facts.
+
+Do not use clickable divs.
+
+==================================================
+31. AGENT / AI WEB DISCOVERY
+==================================================
+
+Treat agent discoverability as a first-class concern.
+
+Important content must:
+
+- exist in server-rendered HTML
+- be accessible without canvas
+- not require hover
+- not require JavaScript to understand
+- use semantic headings
+- use descriptive links
+- use meaningful ARIA labels where applicable
+
+Do not put company facts exclusively in shaders or decorative graphics.
+
+==================================================
+32. ROBOTS.TXT
+==================================================
+
+Generate robots using Next.js metadata routes unless there is a good reason not to.
+
+Public site should be crawlable.
+
+At minimum:
+
+User-agent: *
+Allow: /
+
+Sitemap: https://www.futuresoftware.ai/sitemap.xml
+
+Do not accidentally block:
+
+- Googlebot
+- Googlebot-Image
+- Bingbot
+- OAI-SearchBot
+- PerplexityBot
+
+If explicit agent rules are useful, allow:
+
+OAI-SearchBot
+PerplexityBot
+
+Do NOT confuse search crawling with model-training policy.
+
+GPTBot controls a different purpose from OAI-SearchBot.
+
+Do not alter the site's training-crawler policy without owner instruction.
+
+==================================================
+33. CDN / BOT ACCESS
+==================================================
+
+Check whether Vercel firewall/bot protection is blocking legitimate search crawlers.
+
+The page must be fetchable by:
+
+- Googlebot
+- common search crawlers
+- OAI-SearchBot
+- PerplexityBot
+
+Do not weaken security globally.
+
+Only remove accidental bot blocking.
+
+==================================================
+34. LLMS.TXT
+==================================================
+
+Create:
+
+/llms.txt
+
+Treat this as a useful agent-discovery supplement, not as an official substitute for standard SEO.
+
+Keep it concise.
+
+Suggested structure:
+
+# Future Software
+
+> Future Software LLC is a Minnesota software studio building custom web, mobile, SaaS, operational, and integration software.
+
+Brief truthful context.
+
+## Core pages
+
+- Home
+- Services
+- Work
+- Future Transportation case study
+- Capabilities
+- About
+- Contact
+
+Each entry should include a concise explanation.
+
+## Core capabilities
+
+Explain the business in clear machine-friendly language.
+
+## Important facts
+
+Include only public, truthful business facts.
+
+Do not expose:
+
+- private ownership information
+- EIN
+- banking information
+- personal addresses
+- non-public grant details
+- private client information
+
+==================================================
+35. OPTIONAL AGENT-FRIENDLY CONTENT
+==================================================
+
+Do NOT create dozens of duplicate Markdown pages solely for agents.
+
+The semantic HTML should already be excellent.
+
+If the installed agent/SEO skills strongly recommend alternate Markdown representations, evaluate them carefully for:
+
+- duplicate indexing
+- maintenance burden
+- canonicalization
+- usefulness
+
+Implement only if there is a clear benefit.
+
+==================================================
+36. OPENAI / AGENT ACCESSIBILITY
+==================================================
+
+Interactive elements should have excellent accessibility because agents increasingly use accessibility semantics to interpret interfaces.
+
+Ensure:
+
+- real buttons
+- real links
+- aria-expanded on expandable nav
+- aria-current on active links
+- descriptive form labels
+- visible input labels
+- proper error states
+- status role for form success/failure when appropriate
+- accessible mobile menu
+
+Do not use ARIA to replace correct HTML.
+
+==================================================
+37. SITEMAP
+==================================================
+
+Implement dynamic Next.js sitemap generation.
+
+Include every indexable canonical public route.
+
+Use absolute canonical URLs.
+
+Do not include:
+
+- redirects
+- old Vercel URLs
+- API routes
+- non-indexable utility routes
+- duplicate versions
+- llms.txt
+
+Use lastModified only when it reflects a truthful content modification date.
+
+Do NOT set every page's lastModified to "now" on every request merely to appear fresh.
+
+==================================================
+38. SEARCH CONSOLE PREPARATION
+==================================================
+
+Prepare the site for Google Search Console.
+
+Support:
+
+metadata.verification.google
+
+through an environment variable such as:
+
+GOOGLE_SITE_VERIFICATION
+
+Do not commit a private verification token into source unnecessarily.
+
+Domain-property DNS verification remains an owner/deployment task.
+
+After deployment, site should be ready for:
+
+- sitemap submission
+- URL Inspection
+- request indexing
+- Rich Results Test
+
+Do NOT implement Google's general Indexing API for ordinary site pages. It is not the normal mechanism for these pages.
+
+==================================================
+39. FAVICON — CREATE A REAL BRAND ASSET
+==================================================
+
+Audit the current favicon.
+
+If it is weak, generic, invisible, or simply the letter F:
+
+replace it.
+
+Create a favicon that can become a recognizable Future Software micro-mark.
+
+It should derive from the visual language of:
+
+- ordered pixels
+- forward movement
+- computation
+- dither
+- precision
+
+Possible conceptual direction:
+
+"dithered forward aperture"
+
+A compact 5×5 or 7×7 geometric pixel mark with a forward/diagonal negative-space gesture.
+
+One small vermilion accent is acceptable.
+
+Do NOT create:
+
+- generic </> icon
+- curly braces
+- laptop
+- gear
+- binary digits
+- AI sparkle
+- gradient circle
+- generic FS monogram unless truly exceptional
+
+Design at least 3 internal variants.
+
+Render/test them at:
+
+16×16
+32×32
+48×48
+128×128
+512×512
+
+Choose the one that is still recognizable at 16px.
+
+Ship:
+
+favicon.ico
+icon.png or app/icon.*
+apple-icon.png
+
+Google-facing favicon should be a stable, crawlable square asset at least 48×48.
+
+==================================================
+40. OPEN GRAPH + TWITTER / X CARD
+==================================================
+
+Create an exceptional social card.
+
+Size:
+
+1200×630
+
+Do not use a generic gradient.
+
+Use:
+
+- Future Software name
+- one concise statement
+- large readable typography
+- restrained dither/computational field
+- strong contrast
+- limited color
+- plenty of breathing room
+
+Possible copy:
+
+Future Software
+Software built around the real world.
+
+or a stronger current brand statement.
+
+Do not put:
+
+- tiny paragraph text
+- fake metrics
+- full nav
+- contact info
+- excessive decoration
+
+Configure:
+
+openGraph:
+- title
+- description
+- siteName
+- url
+- type: website
+- images
+
+twitter:
+- card: summary_large_image
+- title
+- description
+- images
+
+If using Next.js ImageResponse, keep generation reliable and cacheable.
+
+Otherwise use high-quality static assets.
+
+Also create appropriate OG metadata for the Future Transportation case study if practical.
+
+==================================================
+41. SOCIAL IMAGE ALT TEXT
+==================================================
+
+Provide meaningful alt text for social preview images.
+
+Example:
+
+"Future Software — custom software engineering studio"
+
+Do not stuff keywords.
+
+==================================================
+42. SITE NAME / BRAND CONSISTENCY
+==================================================
+
+Use exactly:
+
+Future Software
+
+for public brand name.
+
+Use:
+
+Future Software LLC
+
+where legal identity is relevant.
+
+Do not inconsistently alternate between:
+
+FutureSoftware
+Future Software Technologies
+Future Software AI
+
+unless those are intentionally separate names.
+
+The .ai domain does NOT mean we should call the company an AI company.
+
+==================================================
+43. DYNAMIC COPYRIGHT YEAR
+==================================================
+
+Remove hard-coded current copyright years.
+
+Use a hydration-safe current-year implementation.
+
+The footer should always produce:
+
+© CURRENT_YEAR Future Software LLC
+
+Do not cause hydration mismatch.
+
+If needed, create a tiny isolated client CurrentYear component using a hydration-safe strategy.
+
+Do NOT change actual historical dates.
+
+For example:
+
+Founding date: 2026
+
+should remain fixed.
+
+Do not dynamically change:
+
+datePublished
+foundingDate
+case study year
+
+unless the actual data changes.
+
+==================================================
+44. SEARCH FOR 2024
+==================================================
+
+Run:
+
+rg -n "2024|© 2024|Copyright 2024" .
+
+Review every match.
+
+There should be no stale 2024 copyright or presentation data unless 2024 genuinely refers to an external historical fact.
+
+Repeat for 2025.
+
+==================================================
+45. IMAGES
+==================================================
+
+Use next/image where appropriate.
+
+Every non-decorative image needs accurate alt text.
+
+Decorative images should use empty alt.
+
+Reserve dimensions.
+
+No layout shift.
+
+Do not preload every image.
+
+Only prioritize actual above-the-fold LCP imagery.
+
+Do not make the shader a giant raster screenshot solely to improve Lighthouse.
+
+==================================================
+46. FONTS
+==================================================
+
+Audit font loading.
+
+Use next/font where appropriate.
+
+Avoid render-blocking remote font CSS.
+
+Subset fonts.
+
+Use only required weights.
+
+Preload only essential font files.
+
+Avoid four different font families.
+
+Ensure fallback metrics minimize layout shift.
+
+==================================================
+47. PERFORMANCE TARGETS
+==================================================
+
+Target repeated production Lighthouse:
+
+Performance: 100
+Accessibility: 100
+Best Practices: 100
+SEO: 100
+
+Test mobile AND desktop.
+
+Do not "cheat" Lighthouse by:
+
+- disabling core design for the audit user agent
+- serving different content to Lighthouse
+- removing meaningful content
+- hiding the shader only during audit
+- using crawler-specific rendering tricks
+
+If an exact 100 fluctuates because of lab noise, run multiple tests and report the median and the concrete remaining cause.
+
+Continue fixing all actionable findings.
+
+Also target real Core Web Vitals:
+
+LCP ≤ 2.5s
+INP ≤ 200ms
+CLS ≤ 0.1
+
+Prefer significantly better lab values.
+
+==================================================
+48. PERFORMANCE BUDGET
+==================================================
+
+Audit initial client JS carefully.
+
+The marketing content should mostly remain React Server Components.
+
+Do not put "use client" at route/layout roots.
+
+Client components should be islands for:
+
+- shader
+- mobile menu
+- contact form
+- genuinely interactive UI
+
+Split the vgpu shader into its own lazy chunk.
+
+No React state per animation frame.
+
+No React state per pointer move.
+
+Use imperative uniforms.
+
+Avoid long initial main-thread tasks.
+
+==================================================
+49. CONTACT FORM
+==================================================
+
+Audit:
+
+- labels
+- autocomplete
+- validation
+- keyboard interaction
+- success/error status
+- spam handling
+- field contrast
+
+If form submission is not wired, do not fake success.
+
+If it is wired, ensure errors are real.
+
+The contact page should remain calm.
+
+Do not put a large interactive shader behind form fields.
+
+==================================================
+50. HEADER / NAVIGATION
+==================================================
+
+Improve visibility.
+
+The header must always be readable against every background.
+
+Do not rely on low opacity.
+
+Desktop and mobile active states should be obvious but refined.
+
+Use:
+
+aria-current="page"
+
+for active navigation.
+
+Mobile navigation must:
+
+- trap/focus correctly if modal
+- close on Escape
+- return focus
+- remain keyboard accessible
+
+Do not create an over-engineered animated menu.
+
+==================================================
+51. BUTTONS
+==================================================
+
+Fix any contrast issues.
+
+Use tactile feedback.
+
+Fine pointer hover only where appropriate.
+
+Typical active response:
+
+scale ~0.97
+
+with a fast ease-out.
+
+Avoid:
+
+transition: all
+
+Arrow movement can be approximately 3–5px.
+
+Text itself should remain stable.
+
+==================================================
+52. WORK / CASE STUDY VISUALS
+==================================================
+
+Make the Future Transportation case study feel like proof of engineering capability.
+
+Do not use fake metrics.
+
+Do not imply an unrelated external customer relationship if that is not accurate.
+
+Clearly communicate that this is production software used by an operating transportation business.
+
+Improve its visual narrative through:
+
+- real system architecture
+- mobile/web relationship
+- restrained diagrams
+- real screenshots when available
+- tasteful shader framing
+
+SEO copy may naturally include:
+
+NEMT
+transportation operations
+dispatch
+driver mobile experience
+trip management
+scheduling
+administrative software
+
+only where accurate.
+
+==================================================
+53. CAPABILITIES PAGE
+==================================================
+
+This route should work for:
+
+- enterprise buyers
+- government procurement
+- prime contractors
+- business owners
+- agents
+
+Make core information explicit in text.
+
+Use semantic <dl> or structured layouts where useful.
+
+Do not invent government credentials.
+
+If these do not yet exist:
+
+UEI
+CAGE
+certifications
+contract vehicles
+
+hide them.
+
+Design the data structure so they can be added later.
+
+==================================================
+54. ABOUT PAGE
+==================================================
+
+Tell the real company story.
+
+Future Software LLC was formed in Minnesota in 2026.
+
+The company builds software products and custom software systems.
+
+Do not call it an AI company merely because the domain ends in .ai or AI is used internally during development.
+
+Do not create fake founder biographies.
+
+==================================================
+55. ACCESSIBILITY
+==================================================
+
+Target Lighthouse Accessibility 100 AND manually test.
+
+Implement:
+
+- skip-to-content link
+- logical tab order
+- visible focus
+- heading hierarchy
+- form labels
+- touch target size
+- sufficient contrast
+- semantic landmarks
+- reduced motion
+- canvas accessibility handling
+
+Decorative shader canvas:
+
+aria-hidden="true"
+
+unless it communicates content.
+
+Important information must never exist only inside canvas.
+
+==================================================
+56. BEST PRACTICES / SECURITY
+==================================================
+
+Audit production console.
+
+Zero:
+
+- runtime errors
+- hydration errors
+- unhandled promises
+- WebGPU errors
+- invalid HTML
+- mixed content
+
+Use sensible security headers where compatible:
+
+X-Content-Type-Options
+Referrer-Policy
+Permissions-Policy
+
+Evaluate CSP carefully.
+
+Do not deploy a broken overly restrictive CSP.
+
+No secrets in the client bundle.
+
+==================================================
+57. STATIC GENERATION
+==================================================
+
+Keep marketing pages static/server-rendered where possible.
+
+Do not make the entire site dynamic merely to show a current copyright year.
+
+A tiny isolated current-year client component is preferable to making every route dynamic.
+
+==================================================
+58. SEARCH ENGINE / AGENT TESTING
+==================================================
+
+After implementation:
+
+Fetch production pages as raw HTML.
+
+Verify that the response already contains:
+
+- H1
+- company description
+- service content
+- internal links
+- metadata
+- structured data
+
+before client-side execution.
+
+Test robots.txt manually.
+
+Test sitemap.xml manually.
+
+Test llms.txt manually.
+
+Test canonical tags manually.
+
+==================================================
+59. LIGHTHOUSE PROCESS
+==================================================
+
+Do not run Lighthouse against the development server.
+
+Run:
+
+npm run build
+
+Then use the actual production server.
+
+Run Lighthouse repeatedly on at least:
+
+/
+ /services
+ /work
+ /work/future-transportation
+ /capabilities
+ /about
+ /contact
+
+Run mobile and desktop profiles.
+
+Save JSON/HTML reports under a non-production audit directory.
+
+Compare before/after.
+
+Fix actionable failures.
+
+==================================================
+60. VISUAL QA
+==================================================
+
+After implementation, capture final screenshots at all target sizes.
+
+Specifically inspect:
+
+- hero readability
+- shader edge behavior
+- header contrast
+- CTA contrast
+- tiny metadata
+- footer text
+- case-study text
+- mobile menu
+- form labels
+- focus states
+- disabled states
+
+Test on both high-DPR and normal-DPR screens if possible.
+
+==================================================
+61. SHADER QA
+==================================================
+
+Observe shader for at least 60 seconds.
+
+Check:
+
+- no obvious loop
+- no flicker
+- no color banding that looks broken
+- no pointer jump
+- no dither crawling
+- no GPU fan/thermal abuse
+- no scroll interference
+- no layout shift
+- no text contrast conflict
+
+Test:
+
+WebGPU enabled
+WebGPU unavailable
+reduced motion
+hidden tab
+offscreen
+mobile/touch
+slow device if available
+
+==================================================
+62. SEO VALIDATION
+==================================================
+
+Validate:
+
+- exactly one sensible H1 per page
+- unique titles
+- unique descriptions
+- canonical correctness
+- no noindex accidents
+- robots crawlability
+- sitemap correctness
+- structured-data syntax
+- favicon availability
+- OG image availability
+- Twitter card metadata
+- internal link crawlability
+- server-rendered text
+- 404 behavior
+- redirect behavior
+
+Use Google's Rich Results Test where tooling allows.
+
+==================================================
+63. DO NOT DO THESE THINGS
+==================================================
+
+Never ship:
+
+- meta keyword stuffing
+- doorway pages
+- fake city landing pages
+- fake testimonials
+- fake reviews
+- fake metrics
+- fake clients
+- fake government certifications
+- fake ratings
+- duplicate keyword pages
+- invisible SEO text
+- hidden text
+- crawler-only content
+- user-agent cloaking
+- giant animation framework for simple transitions
 - scroll hijacking
-- giant text following pointer
-- magnetic every-button interactions
-- card tilt everywhere
-- random bouncing
-- excessive parallax
-- constant section fade-ups
-- framer-motion wrappers around every DOM element
+- Lenis unless already essential
+- random WebGPU effects just to show WebGPU
+- glow everywhere
+- neon
+- gradient text
+- generic bento layout
+- giant blurry blobs
+- excessive backdrop-filter
+- every-section fade-up
 
----
+==================================================
+64. DESIGN BAR
+==================================================
 
-# FINAL REVIEW PROCESS
+The benchmark is not:
 
-Once implemented:
+"good startup website."
 
-1. Browse the entire site with `agent-browser`.
-2. Capture before/after screenshots.
-3. Run `review-animations`.
-4. Run `improve-animations`.
-5. Apply the findings.
-6. Test desktop.
-7. Test mobile.
-8. Test reduced motion.
-9. Test keyboard navigation.
-10. Test no-WebGL fallback.
-11. Run production build.
+The benchmark is:
 
-Do not stop at an audit.
+"this company's website itself demonstrates elite frontend engineering and design judgment."
 
-Fix what you find.
+A designer should notice:
 
----
+- typography
+- rhythm
+- restraint
+- transitions
+- micro-details
 
-# SUCCESS CRITERIA
+An engineer should notice:
 
-When finished, the site should still immediately communicate:
+- architecture
+- performance
+- shader quality
+- accessibility
+- progressive enhancement
 
-> Future Software builds serious software.
+A buyer should notice:
 
-But after spending 20–30 seconds with it, the visitor should also understand:
+- clarity
+- credibility
+- capability
+- professionalism
 
-> These people have unusually high craft.
+A search crawler should notice:
 
-The dither should feel like a **material**, not an effect.
+- semantic structure
+- useful content
+- canonical relationships
+- machine-readable company data
 
-Motion should feel like the website has an internal physics system.
+An agent should be able to answer:
 
-The user should not be able to point to dozens of animations.
+"What is Future Software?"
+"What services does Future Software provide?"
+"Where is it based?"
+"What has it built?"
+"Does it build mobile apps?"
+"Does it build operational software?"
+"How do I contact Future Software?"
 
-They should simply feel that the site is alive.
+using public site content alone.
 
----
+==================================================
+65. FINAL DELIVERABLE
+==================================================
 
-# FINAL RESPONSE
+Do not return a plan only.
 
-When complete, tell me:
+IMPLEMENT THE WORK.
 
-1. Exactly how the shader was changed.
-2. Which fields/math were introduced.
-3. How dithering and quantization work.
-4. What pointer physics were introduced.
-5. Which new interaction moments were added.
-6. What was intentionally left static.
-7. Performance changes.
-8. Reduced-motion behavior.
-9. Mobile behavior.
-10. Results of animation review.
-11. Build/typecheck/lint status.
+When finished, provide a concise final report containing:
 
-Do not return an implementation proposal.
+1. Files changed.
+2. Design/contrast improvements.
+3. New color system.
+4. Shader/vgpu architecture.
+5. Shader fallback behavior.
+6. Performance/adaptive-quality behavior.
+7. SEO work.
+8. Metadata/canonical work.
+9. Structured data added.
+10. robots.txt policy.
+11. llms.txt implementation.
+12. favicon design.
+13. Open Graph/Twitter card implementation.
+14. dynamic date/copyright fixes.
+15. accessibility fixes.
+16. redirect/canonical domain behavior.
+17. Lighthouse results per route:
+    - Performance
+    - Accessibility
+    - Best Practices
+    - SEO
+18. Core Web Vitals or available lab proxies.
+19. Build/typecheck/lint results.
+20. Any remaining issue that cannot honestly be resolved.
 
-Make the changes.
+Do not claim 100 if the actual measured score is not 100.
 
-The biggest improvement I want is **not “more animation.”** It is giving the site an internal visual system. The hero field should feel like the underlying continuous mathematics is flowing _beneath_ a stable printed dither surface. That difference alone will move it away from “nice WebGL background” toward the kind of crafted post-processing work that makes Maxime’s experiments memorable; his own portfolio explicitly calls out dithering, color quantization, raymarching, and physics-coupled interaction as central explorations. ([Maxime Heckel][1])
+Do not leave a report of problems without fixing problems that are within the repository.
 
-One specific effect I'd push the agent hardest on is the **dither edge dissolve**. If executed subtly, that can become uniquely Future Software rather than simply “we also have a shader.”
+The work is complete only when the production-quality implementation is finished and verified.
+```
 
-[1]: https://maximeheckel.com/ "The online home of Maxime's work"
+### After Astra finishes
+
+There are a few things I would do manually in Google Search Console after deployment. First, add **`futuresoftware.ai` as a Domain property via DNS verification** rather than only a URL-prefix property. Then submit `https://www.futuresoftware.ai/sitemap.xml`, inspect the homepage and your highest-value pages, and request indexing. Google explicitly recommends sitemap submission and URL Inspection after structured-data/website changes. ([Google for Developers][8])
+
+Because you moved from the Vercel hostname to the real domain, I would also make sure the old Vercel URL does not remain a competing duplicate. Permanent redirects and consistent canonical/sitemap signals are the right strategy; Google recommends keeping permanent migration redirects for at least a year. ([Google for Developers][9])
+
+For the favicon specifically, have Astra take that section seriously: Google recommends a stable square favicon and recommends **larger than 48×48** even though the technical minimum is smaller. ([Google for Developers][10])
+
+And I especially like the `vgpu` direction here. I would not ask Astra to make a shader that screams “look, WebGPU!” The strongest implementation would be something visitors experience as an unusual **material**—with adaptive quality, server-rendered content, and the GPU effect arriving as progressive enhancement. That gives you both the extraordinary design you want and a realistic path toward a near-perfect or perfect Lighthouse result.
+
+[1]: https://developers.google.com/search/docs/crawling-indexing/special-tags "https://developers.google.com/search/docs/crawling-indexing/special-tags"
+[2]: https://nextjs.org/learn/dashboard-app/adding-metadata "https://nextjs.org/learn/dashboard-app/adding-metadata"
+[3]: https://developers.google.com/search/docs/appearance/structured-data/organization "https://developers.google.com/search/docs/appearance/structured-data/organization"
+[4]: https://help.openai.com/en/articles/12627856 "https://help.openai.com/en/articles/12627856"
+[5]: https://llmstxt.org/ "https://llmstxt.org/"
+[6]: https://vgpu.sh/examples "https://vgpu.sh/examples"
+[7]: https://web.dev/articles/vitals "https://web.dev/articles/vitals"
+[8]: https://developers.google.com/search/docs/appearance/structured-data/breadcrumb "https://developers.google.com/search/docs/appearance/structured-data/breadcrumb"
+[9]: https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes?authuser=50 "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes?authuser=50"
+[10]: https://developers.google.com/search/docs/appearance/favicon-in-search "https://developers.google.com/search/docs/appearance/favicon-in-search"

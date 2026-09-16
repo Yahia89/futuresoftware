@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { company } from "@/content/company";
+import { canonicalUrl } from "@/content/company";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,6 +7,8 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: `${company.url}/sitemap.xml`,
+    // Preserve the existing all-crawler policy, including training crawlers.
+    // Search crawlers inherit this allow rule.
+    sitemap: canonicalUrl("/sitemap.xml"),
   };
 }

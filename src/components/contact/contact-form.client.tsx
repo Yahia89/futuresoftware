@@ -1,146 +1,77 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
-type FormState = "idle" | "submitting" | "success" | "error";
+type Field = "name" | "email" | "message";
 
-export function ContactForm() {
-  const [state, setState] = useState<FormState>("idle");
+export function ContactForm({ destinationEmail }: { destinationEmail?: string }) {
+  const [hydrated, setHydrated] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const [status, setStatus] = useState("");
+  useEffect(() => { setHydrated(true); }, []);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setState("submitting");
-
-    const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData.entries());
-
-    try {
-      console.log("Form submission data:", data);
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      setState("success");
-    } catch {
-      setState("error");
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get("name") || "").trim();
+    const email = String(data.get("email") || "").trim();
+    const company = String(data.get("company") || "").trim();
+    const message = String(data.get("message") || "").trim();
+    const nextErrors: Partial<Record<Field, string>> = {};
+    if (!name) nextErrors.name = "Enter your name.";
+    if (!email || !(form.elements.namedItem("email") as HTMLInputElement).validity.valid) nextErrors.email = "Enter a valid email address, such as name@company.com.";
+    if (!message) nextErrors.message = "Tell us a little about the project you have in mind.";
+    setErrors(nextErrors);
+    setStatus("");
+    const firstError = Object.keys(nextErrors)[0];
+    if (firstError) { (form.elements.namedItem(firstError) as HTMLElement).focus(); return; }
+    if (!destinationEmail) {
+      setStatus("Online inquiries are not available yet. Your details have not been sent.");
+      return;
     }
+    const subject = `Project inquiry${company ? ` — ${company}` : ""}`;
+    const body = `Name: ${name}\nEmail: ${email}${company ? `\nCompany: ${company}` : ""}\n\n${message}`;
+    window.location.href = `mailto:${destinationEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setStatus("Your email app can now open a draft. Review it and send it there to complete your inquiry. Nothing has been sent by this website.");
   }
 
-  if (state === "success") {
-    return (
-      <div className="py-16 p-8 rounded-sm bg-[var(--surface)] border border-[var(--border)] text-center transition-all duration-300">
-        <div className="btn-primary w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-4 font-mono text-sm">
-          ✓
-        </div>
-        <p className="text-[var(--text-2xl)] font-medium tracking-[-0.025em]">
-          We'll be in touch.
-        </p>
-        <p className="mt-3 text-[var(--text-base)] text-[var(--muted)] max-w-sm mx-auto">
-          Thanks for reaching out. A founding engineer will review your project and respond within one business day.
-        </p>
-      </div>
-    );
-  }
-
+  const errorProps = (field: Field) => ({ "aria-invalid": errors[field] ? true : undefined, "aria-describedby": errors[field] ? `contact-${field}-error` : undefined });
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
-      {/* Form header indicator */}
-      <div className="flex items-center justify-between font-mono text-[10px] text-[var(--muted)] border-b border-[var(--border)] pb-2">
-        <span className="flex items-center gap-2">
-          <span className={`w-1.5 h-1.5 rounded-full ${state === "submitting" ? "bg-amber-500 animate-ping" : "bg-[var(--foreground)]"}`} />
-          <span>PROJECT INTAKE // ENCRYPTED</span>
-        </span>
-        <span>STATUS: ACTIVE</span>
-      </div>
-
-      {/* Name */}
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="contact-name"
-          className="text-[var(--text-sm)] font-medium"
-        >
-          Name
-        </label>
-        <input
-          id="contact-name"
-          name="name"
-          type="text"
-          required
-          autoComplete="name"
-          className="w-full border border-[var(--border)] bg-transparent px-4 py-3 text-[var(--text-base)] rounded-sm transition-[border-color] duration-150 ease-[var(--ease-out)] focus:border-[var(--foreground)] focus:outline-none placeholder:text-[var(--muted)] placeholder:opacity-50"
-          placeholder="Your name"
-        />
-      </div>
-
-      {/* Email */}
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="contact-email"
-          className="text-[var(--text-sm)] font-medium"
-        >
-          Work email
-        </label>
-        <input
-          id="contact-email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          className="w-full border border-[var(--border)] bg-transparent px-4 py-3 text-[var(--text-base)] rounded-sm transition-[border-color] duration-150 ease-[var(--ease-out)] focus:border-[var(--foreground)] focus:outline-none placeholder:text-[var(--muted)] placeholder:opacity-50"
-          placeholder="you@company.com"
-        />
-      </div>
-
-      {/* Company */}
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="contact-company"
-          className="text-[var(--text-sm)] font-medium"
-        >
-          Company
-        </label>
-        <input
-          id="contact-company"
-          name="company"
-          type="text"
-          autoComplete="organization"
-          className="w-full border border-[var(--border)] bg-transparent px-4 py-3 text-[var(--text-base)] rounded-sm transition-[border-color] duration-150 ease-[var(--ease-out)] focus:border-[var(--foreground)] focus:outline-none placeholder:text-[var(--muted)] placeholder:opacity-50"
-          placeholder="Company or organization"
-        />
-      </div>
-
-      {/* Project description */}
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="contact-message"
-          className="text-[var(--text-sm)] font-medium"
-        >
-          What are you building?
-        </label>
-        <textarea
-          id="contact-message"
-          name="message"
-          required
-          rows={5}
-          className="w-full border border-[var(--border)] bg-transparent px-4 py-3 text-[var(--text-base)] rounded-sm transition-[border-color] duration-150 ease-[var(--ease-out)] focus:border-[var(--foreground)] focus:outline-none placeholder:text-[var(--muted)] placeholder:opacity-50 resize-y"
-          placeholder="Tell us about the system, the operations, the timeline, or the technical challenges you're facing."
-        />
-      </div>
-
-      {/* Error message */}
-      {state === "error" && (
-        <p className="text-[var(--text-sm)] text-red-600" role="alert">
-          Something went wrong. Please try again or email us directly.
+      <noscript><p className="text-[length:var(--text-sm)] text-[var(--muted)]">Enable JavaScript to prepare an inquiry. This form does not send messages automatically.</p></noscript>
+      <fieldset disabled={!hydrated} className="flex min-w-0 flex-col gap-6">
+      <div className="border-b border-[var(--border)] pb-5">
+        <p className="eyebrow mb-2">Project inquiry</p>
+        <p className="text-[length:var(--text-sm)] text-[var(--muted)]">
+          {destinationEmail ? "Tell us the essentials. We’ll prepare an email for you to review and send." : "You can prepare your project details here. Online delivery is not available yet."}
         </p>
-      )}
-
-      {/* Submit */}
-      <div>
-        <button
-          type="submit"
-          disabled={state === "submitting"}
-          className="btn-primary inline-flex items-center justify-center px-8 py-3 rounded-sm text-[var(--text-sm)] font-medium tracking-[-0.01em] transition-[transform,opacity] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-        >
-          {state === "submitting" ? "Submitting…" : "Send message"}
-        </button>
       </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="contact-name" className="text-[length:var(--text-sm)] font-medium">Name <span className="text-[var(--muted)]">(required)</span></label>
+        <input id="contact-name" name="name" type="text" required autoComplete="name" maxLength={120} className="form-input" placeholder="Your name" {...errorProps("name")} />
+        {errors.name && <p id="contact-name-error" className="form-error">{errors.name}</p>}
+      </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="contact-email" className="text-[length:var(--text-sm)] font-medium">Work email <span className="text-[var(--muted)]">(required)</span></label>
+        <input id="contact-email" name="email" type="email" required autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} className="form-input" placeholder="you@company.com" {...errorProps("email")} />
+        {errors.email && <p id="contact-email-error" className="form-error">{errors.email}</p>}
+      </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="contact-company" className="text-[length:var(--text-sm)] font-medium">Company <span className="text-[var(--muted)]">(optional)</span></label>
+        <input id="contact-company" name="company" type="text" autoComplete="organization" maxLength={180} className="form-input" placeholder="Company or organization" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="contact-message" className="text-[length:var(--text-sm)] font-medium">What are you building? <span className="text-[var(--muted)]">(required)</span></label>
+        <textarea id="contact-message" name="message" required rows={5} maxLength={3000} className="form-input resize-y" placeholder="The problem, the people using it, and what a useful outcome would look like…" {...errorProps("message")} />
+        {errors.message && <p id="contact-message-error" className="form-error">{errors.message}</p>}
+      </div>
+      <div>
+        <button type="submit" className="button btn-primary px-6 py-3 text-[length:var(--text-sm)]">{destinationEmail ? "Prepare email" : "Review inquiry"}<span aria-hidden="true">↗</span></button>
+        {destinationEmail && <p className="mt-4 text-[length:var(--text-sm)] text-[var(--muted)]">Or email <a className="underline underline-offset-4 break-all" href={`mailto:${destinationEmail}`}>{destinationEmail}</a> directly.</p>}
+      </div>
+      <p role="status" aria-live="polite" className="text-[length:var(--text-sm)] text-[var(--text-secondary)] empty:hidden">{status}</p>
+      </fieldset>
     </form>
   );
 }

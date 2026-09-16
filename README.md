@@ -1,37 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Future Software
 
-## Getting Started
+The public Future Software LLC website: Next.js App Router, React, Tailwind CSS, and a progressively enhanced vgpu hero. Canonical domain: `https://www.futuresoftware.ai`.
 
-First, run the development server:
+## Run locally
 
-```bash
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. For production verification, stop the development server first, then run:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+npm run typecheck
+npm run build
+npm run start -- --hostname 127.0.0.1 --port 3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Read the installed guides in `node_modules/next/dist/docs/` before changing Next.js APIs. The project does not currently configure a lint command.
 
-## Learn More
+## Content and optional configuration
 
-To learn more about Next.js, take a look at the following resources:
+- `src/content/company.ts`: confirmed company facts, navigation, and canonical origin.
+- `src/content/site-pages.ts`: page metadata, sitemap, and llms.txt inventory.
+- `CONTACT_EMAIL`: optional public destination for a visitor-reviewed email draft. Delivery is intentionally unconfigured. This does not enable automatic email sending.
+- `GOOGLE_SITE_VERIFICATION`: optional Search Console URL-prefix verification token. DNS verification for a Domain property happens at the provider.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Set optional values in `.env.local` or the deployment environment and rebuild; the pages are statically generated. Never add private credentials to public company content.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Assets and verification
 
-## Deploy on Vercel
+```sh
+node scripts/generate-brand-assets.mjs
+node scripts/render-field.mjs
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The second command requires a working native WebGPU adapter. Both write reproducible public assets and ignored visual-review evidence under `.audit/refine/`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# futuresoftware
+Browser audits use separate tooling so audit dependencies stay out of the website:
+
+```sh
+npm install --prefix /tmp/futuresoftware-refine-tools agent-browser@0.27.0 lighthouse@13.4.1 axe-core@4.13.0 puppeteer-core@25.11.0
+node scripts/audit-site.mjs final-local http://127.0.0.1:3000
+node scripts/audit-interactions.mjs final http://127.0.0.1:3000
+node scripts/audit-focus.mjs final http://127.0.0.1:3000
+node scripts/audit-controls.mjs final http://127.0.0.1:3000
+node scripts/audit-enhancement.mjs final http://127.0.0.1:3000
+python3 scripts/audit-seo.py http://127.0.0.1:3000
+node scripts/audit-lighthouse.mjs final http://127.0.0.1:3000 3
+node scripts/summarize-audits.mjs final
+node scripts/build-audit-gallery.mjs
+```
+
+Scripts default to Google Chrome on macOS. Set `AUDIT_CHROME_PATH` and `AUDIT_TOOLS_ROOT` for another installation. Run Lighthouse against a production server with other browser/GPU audits stopped. Reports and screenshots are written to the ignored `.audit/refine/` directory.
+
+The [refinement results](docs/refinement-results.md) document the changes, measured results, evidence paths, and remaining deployment/contact/Search Console configuration. [Shader details](docs/refinement-shader.md) and [SEO details](docs/seo-refinement.md) explain the implementation and its validation limits.

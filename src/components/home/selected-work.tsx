@@ -30,15 +30,15 @@ export function SelectedWork() {
           <div className="lg:col-span-5 flex flex-col justify-center">
             <div className="flex items-center gap-2 mb-3">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--foreground)]" />
-              <p className="font-mono text-[var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
+              <p className="font-mono text-[length:var(--text-xs)] uppercase tracking-[0.1em] text-[var(--muted)]">
                 {featured.industry}
               </p>
             </div>
 
-            <h3 className="text-[var(--text-2xl)] font-medium tracking-[-0.025em] leading-[1.15]">
+            <h3 className="text-[length:var(--text-2xl)] font-medium tracking-[-0.025em] leading-[1.15]">
               {featured.client}
             </h3>
-            <p className="mt-3 text-[var(--text-base)] text-[var(--muted)] leading-[1.6]">
+            <p className="mt-3 text-[length:var(--text-base)] text-[var(--muted)] leading-[1.6]">
               {featured.title}
             </p>
 

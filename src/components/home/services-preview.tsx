@@ -1,6 +1,9 @@
+import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { LinkArrow } from "@/components/ui/button";
+
+const serviceIds = ["product-development", "web-applications", "mobile-development", "backend-infrastructure", "software-modernization", "consulting"];
 
 const serviceAreas = [
   {
@@ -44,25 +47,24 @@ export function ServicesPreview() {
 
         <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-[var(--border)]">
           {serviceAreas.map((service, i) => (
-            <div
+            <Link
+              href={`/services#${serviceIds[i]}`}
               key={service.title}
-              className="group relative bg-[var(--surface)] p-8 lg:p-10 transition-[background-color] duration-200 ease-[var(--ease-out)] hover:bg-[var(--background)]"
+              className="service-link group relative bg-[var(--surface)] p-8 lg:p-10 transition-[background-color] duration-150"
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] text-[var(--muted)] opacity-50 transition-[opacity,color] duration-150 ease-[var(--ease-out)] group-hover:opacity-100 group-hover:text-[var(--foreground)] font-medium">
+                <span className="font-mono text-[11px] text-[var(--accent)] font-medium">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="font-mono text-[10px] text-[var(--muted)] opacity-0 transition-opacity duration-150 ease-[var(--ease-out)] group-hover:opacity-60">
-                  SYS.SRV
-                </span>
+                <span aria-hidden="true" className="text-[var(--accent)]">↗</span>
               </div>
-              <h3 className="mt-4 text-[var(--text-lg)] font-medium tracking-[-0.02em]">
+              <h3 className="mt-4 text-[length:var(--text-lg)] font-medium tracking-[-0.02em]">
                 {service.title}
               </h3>
-              <p className="mt-2 text-[var(--text-sm)] text-[var(--muted)] leading-[1.6] transition-transform duration-200 ease-[var(--ease-out)] md:group-hover:translate-x-1">
+              <p className="mt-2 text-[length:var(--text-sm)] text-[var(--muted)] leading-[1.6]">
                 {service.description}
               </p>
-            </div>
+            </Link>
           ))}
         </div>
 

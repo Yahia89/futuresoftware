@@ -2,162 +2,38 @@
 
 import { useState } from "react";
 
-interface SystemNode {
-  id: string;
-  name: string;
-  category: string;
-  description: string;
-  protocol: string;
-}
-
-const NODES: SystemNode[] = [
-  {
-    id: "admin",
-    name: "Operations Web Console",
-    category: "MANAGEMENT LAYER",
-    description: "Fleet supervision, recurring ride scheduling, and financial auditing.",
-    protocol: "HTTPS / REST · Next.js",
-  },
-  {
-    id: "dispatch",
-    name: "Realtime Dispatch Engine",
-    category: "COORDINATION LAYER",
-    description: "Dynamic routing, driver matching, ETA estimation, and state orchestration.",
-    protocol: "WebSocket · Low-latency sync",
-  },
-  {
-    id: "mobile",
-    name: "Driver Mobile App",
-    category: "FIELD CLIENT",
-    description: "Turn-by-turn navigation, patient signature capture, and offline mode.",
-    protocol: "iOS & Android · Native SDK",
-  },
-  {
-    id: "telemetry",
-    name: "Telemetry & State Backend",
-    category: "DATA PERSISTENCE",
-    description: "High-throughput event logging, vehicle GPS tracking, and compliance trails.",
-    protocol: "PostgreSQL · Event Bus",
-  },
+const layers = [
+  { id: "operations", name: "Operations web", category: "Plan & oversee", description: "Administrative staff manage scheduling, trip records, and the day-to-day operation through a shared web workspace.", relationship: "Keeps the office connected to dispatch and the field." },
+  { id: "dispatch", name: "Dispatch", category: "Coordinate", description: "Dispatch connects scheduled trips with drivers, assignments, locations, and status updates as the operation changes throughout the day.", relationship: "Connects the operating plan to the trips happening now." },
+  { id: "mobile", name: "Driver mobile", category: "Work in the field", description: "Drivers use iOS and Android apps for trip details, navigation, communication, and status updates while completing their assigned trips.", relationship: "Brings the next action into the driver’s workflow." },
+  { id: "backend", name: "Shared backend", category: "Keep the record", description: "Backend services connect the web and mobile experiences around shared trip, driver, and operational records.", relationship: "Gives each interface a consistent view of the operation." },
 ];
 
 export function SystemFlowDiagram() {
-  const [activeNode, setActiveNode] = useState<string>("dispatch");
-
-  const selectedNode = NODES.find((n) => n.id === activeNode) || NODES[1];
-
+  const [selected, setSelected] = useState("dispatch");
+  const layer = layers.find(item => item.id === selected)!;
   return (
-    <div className="rounded-sm bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-4 mb-6">
-        <div>
-          <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
-            System Architecture
-          </span>
-          <h3 className="text-[var(--text-lg)] font-medium tracking-[-0.02em] mt-0.5">
-            Connected Operational Data Flow
-          </h3>
+    <div className="border border-[var(--border)] bg-[var(--background)] p-6 sm:p-10">
+      <p className="eyebrow mb-3">System architecture</p>
+      <h2 className="text-[length:var(--text-2xl)] max-w-lg">Four layers. One connected operation.</h2>
+      <p className="mt-3 text-[length:var(--text-sm)] text-[var(--muted)]">Select a layer to see how it fits into the system.</p>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8 items-start">
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label="System layers">
+          {layers.map((item,index) => (
+            <button key={item.id} type="button" aria-pressed={item.id === selected} aria-controls="system-layer-detail" onClick={() => setSelected(item.id)}
+              className={`text-left p-5 border rounded-sm cursor-pointer ${item.id === selected ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-[var(--border-strong)] bg-[var(--surface-subtle)]"}`}>
+              <span className="flex justify-between gap-4 text-[10px] uppercase tracking-[.07em] font-mono text-[var(--accent-deep)]"><span>{item.category}</span><span aria-hidden="true">0{index+1}</span></span>
+              <span className="block mt-3 text-[length:var(--text-base)] font-medium">{item.name}</span>
+            </button>
+          ))}
         </div>
-        <div className="font-mono text-[10px] text-[var(--muted)] flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-          <span>INTERACTIVE TOPOLOGY</span>
-        </div>
-      </div>
-
-      {/* SVG Topology Flow Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-        {/* Node Buttons & Topology Diagram */}
-        <div className="md:col-span-7">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {NODES.map((node) => {
-              const isSelected = activeNode === node.id;
-              return (
-                <button
-                  key={node.id}
-                  type="button"
-                  onClick={() => setActiveNode(node.id)}
-                  className={`p-4 rounded-sm border text-left transition-all duration-200 ease-[var(--ease-out)] cursor-pointer select-none ${
-                    isSelected
-                      ? "bg-[var(--background)] border-[var(--foreground)] shadow-sm"
-                      : "bg-[var(--surface-subtle)] border-[var(--border)] hover:border-[var(--muted)]"
-                  }`}
-                >
-                  <span className="font-mono text-[9px] text-[var(--muted)] tracking-wider block">
-                    {node.category}
-                  </span>
-                  <p className="text-[var(--text-sm)] font-medium mt-1">
-                    {node.name}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-[var(--muted)]">
-                    <span className="truncate">{node.protocol}</span>
-                    <span className="text-[var(--foreground)] font-bold">
-                      {isSelected ? "●" : "○"}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Abstract SVG Connection Lines */}
-          <div className="mt-4 p-4 rounded-sm bg-[var(--background)] border border-[var(--border-subtle)] flex flex-col gap-2">
-            <div className="flex items-center justify-between font-mono text-[9px] text-[var(--muted)]">
-              <span>DATA FLOW: BIDIRECTIONAL SYNC</span>
-              <span>STATE: RECONCILED</span>
-            </div>
-            <svg
-              className="w-full h-8 text-[var(--muted)]"
-              viewBox="0 0 400 32"
-              fill="none"
-              stroke="currentColor"
-            >
-              {/* Connection path */}
-              <line x1="20" y1="16" x2="380" y2="16" stroke="var(--border)" strokeWidth="2" strokeDasharray="4 4" />
-              <circle cx="40" cy="16" r="4" fill="var(--foreground)" />
-              <circle cx="140" cy="16" r="5" fill="var(--foreground)" />
-              <circle cx="260" cy="16" r="5" fill="var(--foreground)" />
-              <circle cx="360" cy="16" r="4" fill="var(--foreground)" />
-            </svg>
-            <div className="flex items-center justify-between font-mono text-[9px] text-[var(--muted)] px-2">
-              <span>ADMIN</span>
-              <span>DISPATCH</span>
-              <span>MOBILE</span>
-              <span>DB</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Node Inspector Detail Panel */}
-        <div className="md:col-span-5 p-5 rounded-sm bg-[var(--background)] border border-[var(--border)]">
-          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--muted)] border-b border-[var(--border-subtle)] pb-2 mb-3">
-            <span>INSPECTOR</span>
-            <span>NODE // {selectedNode.id.toUpperCase()}</span>
-          </div>
-
-          <h4 className="text-[var(--text-base)] font-medium">
-            {selectedNode.name}
-          </h4>
-
-          <p className="mt-2 text-[var(--text-sm)] text-[var(--muted)] leading-[1.6]">
-            {selectedNode.description}
-          </p>
-
-          <div className="mt-4 pt-3 border-t border-[var(--border-subtle)] space-y-1.5 font-mono text-[10px] text-[var(--muted)]">
-            <div className="flex justify-between">
-              <span>Stack:</span>
-              <span className="text-[var(--foreground)] font-medium">{selectedNode.protocol}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Availability:</span>
-              <span className="text-emerald-700 font-medium">Fault Tolerant</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Sync Mode:</span>
-              <span className="text-[var(--foreground)] font-medium">Bidirectional</span>
-            </div>
-          </div>
+        <div id="system-layer-detail" className="lg:col-span-5 lg:border-l border-[var(--border)] lg:pl-8 min-h-[230px]" role="region" aria-label="Selected system layer" aria-live="polite" aria-atomic="true">
+          <h3 className="text-[length:var(--text-lg)]">{layer.name}</h3>
+          <p className="mt-3 text-[length:var(--text-sm)] leading-[1.7] text-[var(--text-secondary)]">{layer.description}</p>
+          <p className="mt-5 pt-4 border-t border-[var(--border)] text-[length:var(--text-xs)] text-[var(--muted)]">{layer.relationship}</p>
         </div>
       </div>
+      <div className="mt-8 pt-5 border-t border-[var(--border)] flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] text-[var(--muted)]" aria-hidden="true"><span>Operations</span><span>↔</span><span>Dispatch</span><span>↔</span><span>Drivers</span><span>↔</span><span>Shared records</span></div>
     </div>
   );
 }
