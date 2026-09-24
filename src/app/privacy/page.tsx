@@ -93,7 +93,7 @@ export default function PrivacyPage() {
               <div className="mt-4 p-4 rounded-sm bg-[var(--surface-subtle)] border border-[var(--border)] font-mono text-[length:var(--text-xs)]">
                 <p className="font-medium text-[var(--foreground)]">{company.legalName}</p>
                 <p className="text-[var(--muted)] mt-1">{company.location}, United States</p>
-                <p className="text-[var(--muted)] mt-1">{process.env.CONTACT_EMAIL ? "Email contact is available through our " : "Contact delivery is not available yet. Check the current status on our "}<a href="/contact" className="underline hover:text-[var(--foreground)]">contact page</a>.</p>
+                <p className="text-[var(--muted)] mt-1">You can reach us through our <a href="/contact" className="underline hover:text-[var(--foreground)]">contact page</a>.</p>
               </div>
             </div>
           </div>

@@ -57,7 +57,7 @@ export default function ContactPage() {
             {/* Right — Form */}
             <div className="lg:col-span-6 lg:col-start-7">
               <div className="p-6 sm:p-8 rounded-sm bg-[var(--surface-subtle)] border border-[var(--border)]">
-                <ContactForm destinationEmail={process.env.CONTACT_EMAIL} />
+                <ContactForm />
               </div>
             </div>
           </div>
